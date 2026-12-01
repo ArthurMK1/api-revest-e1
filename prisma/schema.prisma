@@ -21,3 +21,13 @@ model Roupa {
   price           Decimal
   cover           String          @default("https://placehold.co/300x450?text=No+Cover")
 }
+
+model User {
+  id          String    @id @default(uuid())
+  name        String
+  email       String    @unique
+  password    String
+  createAt    DateTime  @default(now())
+
+  @@map("users")
+}
