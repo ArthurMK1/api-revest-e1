@@ -4,7 +4,7 @@ import { Router } from 'express';
 import RoupaController from '../controllers/roupasController.js';
 import type { IRoupaRepository } from '../repositories/IRoupaRepository.js';
 import { MongoRoupaRepository } from '../repositories/MongoRoupaRepository.js';
-import { PostgresRoupaRepository } from '../repositories/PostgresRepository.js';
+import { PostgresRoupaRepository } from '../repositories/PostgresRoupaRepository.js';
 
 
 //IMPORTA O MIDDLEWARE (VALIDAÇÃO DE DADOS)
