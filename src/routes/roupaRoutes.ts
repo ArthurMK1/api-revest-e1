@@ -38,8 +38,8 @@ router.get("/roupas/:id", (req, res) => roupaController.buscarPorId(req, res));
 
 //3° - ROTAS DE ESCRITA E REMOÇÃO (ESTÁTICAS E DINÂMICAS)
 router.post("/roupas", validarDados(criarRoupaValidator), (req, res) => roupaController.cadastrar(req, res));
-router.put("/roupas/:id", validarDados(criarRoupaValidator), (req, res) => roupaController.atualizaTodos(req, res));
-router.patch("/roupas/:id", validarDados(atualizarRoupaValidator), (req, res) => roupaController.atualizaParcial(req, res));
+router.put("/roupas/:id", validarDados(criarRoupaValidator), (req, res) => roupaController.atualizaTodos(req as any, res));
+router.patch("/roupas/:id", validarDados(atualizarRoupaValidator), (req, res) => roupaController.atualizaParcial(req as any, res));
 router.delete("/roupas/:id", (req, res) => roupaController.deletar(req, res));
 
 //EXPORTA AS ROTAS CONFIGURADAS PARA SEREM USADAS NO APP.TS
