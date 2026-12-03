@@ -42,7 +42,7 @@ export class AuthController {
                     id: createdUser.id,
                     name: createdUser.name,
                     email: createdUser.email,
-                    createdAt: createdUser.createAt
+                    createAt: createdUser.createAt
                 }
             })
         }catch(error){

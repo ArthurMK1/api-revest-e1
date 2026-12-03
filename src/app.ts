@@ -4,6 +4,7 @@ import Roupa from "./models/Roupa.js"
 import roupaRouter from "./routes/roupaRoutes.js"
 import { swaggerDocument } from "./docs/swagger.js";
 import swaggerUi from "swagger-ui-express";
+import authRoutes from "./routes/authRoutes.js";
 
 
 const app = express();
@@ -24,5 +25,6 @@ app.get("/", (req: Request, res: Response) =>{
 
 //REGISTRAR AS ROTAS DE 'ROUPAS' NA APLICAÇÃO
 app.use(roupaRouter);
+app.use(authRoutes);
 
 export default app;

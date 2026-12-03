@@ -4,7 +4,7 @@ import connectInDatabase from "./src/config/dbConnectMongo.js";
 import prisma from "./src/config/dbConnectPostgres.js"
 
 const port = process.env.PORT || 3000;
-const dbType = (process.env.DB_TYPE || "mongo").toLocaleLowerCase();   // processar a variavel DB_TYPE
+const dbType = (process.env.DB_TYPE || "postgres").toLocaleLowerCase();   // processar a variavel DB_TYPE
 
 
 async function InitializeServer() {
@@ -31,8 +31,8 @@ async function InitializeServer() {
         }}
 
 
-
-
+InitializeServer()
+        
 
 // async function InitializeServer(){
 
