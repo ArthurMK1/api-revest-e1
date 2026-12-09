@@ -1,6 +1,8 @@
 import type {Request, Response} from "express";
 import bcrypt from "bcrypt";
 import type { IUserRepository } from "../repositories/IUserRepository.js";
+import jwt from "jsonwebtoken";
+import { email } from "zod";
 
 
 // Classe responsavel pelas operações de AUTENCICAÇÃO/CADASTRO de usuarios
@@ -51,4 +53,64 @@ export class AuthController {
 
         };
     };
+
+    // Criação do Sistema de autentificação do JWT 
+    login = async (req: Request, res: Response): Promise<Response> =>{
+        try{
+            const { email, password} = req.body;
+            // Validação basica de entrada
+            if (!email || !password){
+                return res.status(500).json({ message: "Email ou senha são obrigatórias"})
+            }
+            const patternEmail = String(email).trim().toLowerCase();
+
+            // busca o usuatio pelo email do banco de dados
+            const user = await this.userRepository.findByEmail(patternEmail)
+
+            if(!user){
+                return res.status(400).json({message: "Email ou senha inválidos"})
+            }
+
+            // Compara a senha digitada com o hash (bcript) salva no Db
+            const ispasswordValid = await bcrypt.compare(
+                String(password),
+                user.password
+            );
+            if (ispasswordValid){
+                return res.status(401).json({
+                    message: "Email ou senha inválidos"
+                })
+            }
+
+            // Configuração JWT
+            const jwtSecret = process.env.JWT_SECRET
+
+            // Verifica se o jwt existe antes de criar o token.
+            if (!jwtSecret){
+                console.error("JWT_SECRET não configurado.");
+                return res.status(500).json({message: "Erro de configuração interna"})
+            }
+            // Gerar um token JWT com os dados não sensiveis do usuario
+            const token = jwt.sign(
+                    {sub: user.id, email: user.email},
+                    jwtSecret,
+                    { expiresIn: "15m"}
+            );
+
+            // Retorna o token de acesso e os dados públicos do usuario
+            return res.status(200).json({
+                message: " Login realizado com sucesso.",
+                token,
+                user:{
+                    id: user.id,
+                    name: user.name,
+                    email: user.email
+                },
+            })
+
+        }catch(error){
+            console.error("Erro ao realizar o login:");
+            return res.status(500).json({message: "Erro interno ao realizar o login."})
+        }
+    }
 };
