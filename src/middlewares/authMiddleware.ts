@@ -7,10 +7,11 @@ import type { JwtPayload } from "jsonwebtoken";
 declare global{
     namespace Express {
         interface Request{
-            userId?: string;
+            userId: string;
         }
     }
 }
+
 
 export function authMiddleware(req: Request, res: Response, next: NextFunction): void{
     //Captura do cabeçalho Authorization
@@ -42,7 +43,7 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
         return;
     }
     try{
-        const decoded =jwt.verify(token, jwtSecret) as JwtPayload |String;
+        const decoded =jwt.verify(token, jwtSecret) as JwtPayload |string;
 
         if (typeof decoded === "string" || !decoded.sub){
             res.status(401).json({
