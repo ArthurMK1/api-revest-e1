@@ -9,6 +9,7 @@ import { PostgresRoupaRepository } from '../repositories/PostgresRoupaRepository
 
 //IMPORTA O MIDDLEWARE (VALIDAÇÃO DE DADOS)
 import { validarDados } from '../middlewares/dataValidator.js';
+import { authMiddleware } from '../middlewares/authMiddleware.js';
 
 //IMPORTA OS SCHEMAS DO ZOD (VALIDADOR)
 import { criarRoupaValidator, atualizarRoupaValidator } from '../validators/roupaValidator.js';
@@ -37,10 +38,10 @@ router.get("/roupas/busca", (req, res) => roupaController.buscarPorFiltro(req, r
 router.get("/roupas/:id", (req, res) => roupaController.buscarPorId(req, res));
 
 //3° - ROTAS DE ESCRITA E REMOÇÃO (ESTÁTICAS E DINÂMICAS)
-router.post("/roupas", validarDados(criarRoupaValidator), (req, res) => roupaController.cadastrar(req, res));
-router.put("/roupas/:id", validarDados(criarRoupaValidator), (req, res) => roupaController.atualizaTodos(req as any, res));
-router.patch("/roupas/:id", validarDados(atualizarRoupaValidator), (req, res) => roupaController.atualizaParcial(req as any, res));
-router.delete("/roupas/:id", (req, res) => roupaController.deletar(req, res));
+router.post("/roupas",authMiddleware, validarDados(criarRoupaValidator), (req, res) => roupaController.cadastrar(req, res));
+router.put("/roupas/:id",authMiddleware, validarDados(criarRoupaValidator), (req, res) => roupaController.atualizaTodos(req as any, res));
+router.patch("/roupas/:id",authMiddleware, validarDados(atualizarRoupaValidator), (req, res) => roupaController.atualizaParcial(req as any, res));
+router.delete("/roupas/:id",authMiddleware, (req, res) => roupaController.deletar(req as any, res));
 
 //EXPORTA AS ROTAS CONFIGURADAS PARA SEREM USADAS NO APP.TS
 export default router;
