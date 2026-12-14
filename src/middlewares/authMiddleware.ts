@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction} from "express";
 import "dotenv/config";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
+import { rlsStorage } from "../config/dbConnectPostgres.js";
 
 //Entender a tipagem global do Request do Express para incluir o userId
 declare global{
@@ -54,8 +55,12 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
         // Injetar o ID do usuário (decodee.sub) na requisição para ser utilizada no controlles seguintes
         req.userId = decoded.sub;
 
-        next();
-        
+        // Propagar o userId para todos as chamadas da requisição
+        rlsStorage.run(decoded.sub, ()=>{
+            next();
+        })
+
+    
 
     }catch(error){
         res.status(401).json({
