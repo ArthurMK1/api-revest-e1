@@ -5,10 +5,26 @@ import roupaRouter from "./routes/roupaRoutes.js"
 import { swaggerDocument } from "./docs/swagger.js";
 import swaggerUi from "swagger-ui-express";
 import authRoutes from "./routes/authRoutes.js";
+import cors from "cors";
+import helmet from "helmet";
 import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js";
 
-
 const app = express();
+
+//PROTEÇÃO DO CABEÇALHO HTTP NA CAMADA DE ENTRADA
+app.use(helmet());
+
+//CORS: LIBERAÇÃO CONTROLADA DE CONSUMO EXTERNO
+const allowedOrigins = process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim()): "*"
+
+app.use(
+    cors({
+        origin: allowedOrigins,
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization"],
+    })
+);
 
 //MIDDLEWARE
 app.use(express.json());
