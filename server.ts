@@ -32,32 +32,3 @@ async function InitializeServer() {
 
 
 InitializeServer()
-        
-
-// async function InitializeServer(){
-
-//     try{
-//         const connection = await connectInDatabase();
-
-//         console.log("Conexão com o MongoDB realizada com sucesso!")
-
-//         connection.on("error", (erro) => {
-//             console.error("Erro ao conectar com o MongoDB:", erro);
-//         });
-
-
-//     app.listen(port, () => {
-//         console.log(`Servidor local rodando na porta:  ${port}`);
-//     });
-
-//     } catch (erro) {
-//         console.error("Falha ao inicializar o servidor ou banco de dados: ", erro)
-
-//         process.exit(1);
-//     }
-
-// }
-
-
-// PORT=3000
-// DB_CONNECTION_STRING=mongodb+srv://arthurluismk_db_user:coSIEHjaDY5b2vAG@cluster0.ayzyokp.mongodb.net/Revest
