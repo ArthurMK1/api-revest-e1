@@ -94,7 +94,7 @@ class RoupaController{
                 roupa: novaRoupa
                 });
         }catch (error){
-                res.status(500).json({mensagem: "Erro ao cadastrar roupa.", detalhe: error.message})
+                res.status(500).json({mensagem: "Erro ao cadastrar roupa."})
         }
     }
     
