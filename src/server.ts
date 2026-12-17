@@ -1,7 +1,7 @@
 import "dotenv/config";
-import app from './src/app.js';
-import connectInDatabase from "./src/config/dbConnectMongo.js";
-import prisma from "./src/config/dbConnectPostgres.js"
+import app from './app.js';
+import connectInDatabase from "./config/dbConnectMongo.js";
+import prisma from "./config/dbConnectPostgres.js"
 
 const port = process.env.PORT || 3000;
 const dbType = (process.env.DB_TYPE || "postgres").toLocaleLowerCase();   // processar a variavel DB_TYPE
