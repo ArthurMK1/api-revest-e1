@@ -233,11 +233,8 @@ export function AccountPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="revest-fade-in mx-auto max-w-md px-5 py-16 md:py-24">
-        <span className="text-[10px] uppercase tracking-[0.2em] text-[#8C867E]">
-          Área do Cliente
-        </span>
-        <h1 className="editorial-heading mt-2 text-[28px] text-[#1C1B1A]">
+      <div className="mx-auto max-w-md px-6 py-16 md:py-24">
+        <h1 className="editorial-heading text-[28px] text-[#1C1B1A]">
           Conta Revest
         </h1>
 
@@ -356,16 +353,13 @@ export function AccountPage() {
   }
 
   return (
-    <div className="revest-fade-in mx-auto max-w-[1440px] px-5 pt-10 md:px-10 md:pt-14">
-      <div className="flex flex-col items-start justify-between gap-4 border-b border-[#8C867E]/25 pb-6 sm:flex-row sm:items-end">
+    <div className="mx-auto max-w-[1440px] px-6 pt-12 md:px-12 md:pt-16">
+      <div className="flex flex-col items-start justify-between gap-4 border-b border-[#1C1B1A]/12 pb-6 sm:flex-row sm:items-end">
         <div>
-          <span className="text-[10px] uppercase tracking-[0.2em] text-[#8C867E]">
-            Área do Cliente
-          </span>
-          <h1 className="editorial-heading mt-2 text-[28px] text-[#1C1B1A]">
+          <h1 className="editorial-heading text-[28px] text-[#1C1B1A]">
             {user?.name}
           </h1>
-          <p className="mt-1 text-xs text-[#8C867E]">{user?.email}</p>
+          <p className="mt-1 text-xs text-[#5E5851]">{user?.email}</p>
         </div>
 
         <button

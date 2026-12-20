@@ -107,13 +107,11 @@ export function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1440px] px-5 pt-10 md:px-10 md:pt-14">
+      <div className="mx-auto max-w-[1440px] px-6 pt-10 md:px-12 md:pt-14">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.85fr_1fr] lg:gap-16">
-          <div className="space-y-4">
-            <div className="revest-skeleton aspect-[3/4] w-full" />
-          </div>
+          <div className="revest-skeleton aspect-[3/4] w-full" />
           <div className="space-y-5 pt-4">
-            <div className="revest-skeleton h-3 w-24" />
+            <div className="revest-skeleton h-3 w-28" />
             <div className="revest-skeleton h-9 w-3/4" />
             <div className="revest-skeleton h-5 w-28" />
             <div className="revest-skeleton mt-8 h-12 w-full" />
@@ -125,16 +123,16 @@ export function ProductDetailPage() {
 
   if (error || !product) {
     return (
-      <div className="mx-auto max-w-[1440px] px-5 py-24 text-center md:px-10">
+      <div className="mx-auto max-w-[1440px] px-6 py-24 text-center md:px-12">
         <p className="font-editorial text-3xl font-light text-[#1C1B1A]">
           Peça não encontrada.
         </p>
-        <p className="mt-3 text-xs text-[#8C867E]">
+        <p className="mt-3 text-xs text-[#5E5851]">
           {error ?? "Este item pode ter sido removido do catálogo."}
         </p>
         <Link
           to="/colecao"
-          className="mt-8 inline-block border border-[#1C1B1A] px-8 py-3 text-[11px] uppercase tracking-[0.16em] text-[#1C1B1A] transition-colors hover:bg-[#1C1B1A] hover:text-[#F5F2EC]"
+          className="mt-8 inline-block border border-[#1C1B1A] px-8 py-3 text-[10.5px] uppercase tracking-[0.18em] text-[#1C1B1A] transition-colors hover:bg-[#1C1B1A] hover:text-[#F5F2EC]"
         >
           Voltar ao catálogo
         </Link>
@@ -158,9 +156,10 @@ export function ProductDetailPage() {
       (item) => item.size.trim().toUpperCase() === size
     );
     if (matchingVariant && matchingVariant.id !== product.id) {
-      navigate(`/produto/${entityType}/${encodeURIComponent(matchingVariant.id)}`, {
-        replace: true,
-      });
+      navigate(
+        `/produto/${entityType}/${encodeURIComponent(matchingVariant.id)}`,
+        { replace: true }
+      );
     }
   };
 
@@ -170,15 +169,14 @@ export function ProductDetailPage() {
   };
 
   return (
-    <div className="revest-fade-in mx-auto max-w-[1440px] px-5 pt-8 md:px-10 md:pt-12">
-      {/* Navegação de retorno */}
-      <div className="mb-8 flex items-center justify-between text-[11px] uppercase tracking-[0.12em] text-[#8C867E]">
+    <div className="mx-auto max-w-[1440px] px-6 pt-8 md:px-12 md:pt-12">
+      <div className="mb-8 flex items-center justify-between text-[10.5px] uppercase tracking-[0.14em] text-[#5E5851]">
         <Link
           to={`/colecao?tipo=${entityType}`}
           className="inline-flex items-center gap-2 transition-colors hover:text-[#1C1B1A]"
         >
-          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.25} />
-          Voltar a {ENTITY_LABELS[entityType]}
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.15} />
+          {ENTITY_LABELS[entityType]}
         </Link>
         <Link
           to={`/colecao?tipo=${entityType}&categoria=${encodeURIComponent(
@@ -196,7 +194,7 @@ export function ProductDetailPage() {
           {galleryImages.map((src, index) => (
             <div
               key={`${src}-${index}`}
-              className="aspect-[3/4] w-full overflow-hidden bg-[#D8CFC2]/25"
+              className="aspect-[3/4] w-full overflow-hidden bg-[#ECE7DE]"
             >
               <img
                 src={src}
@@ -212,27 +210,18 @@ export function ProductDetailPage() {
               />
             </div>
           ))}
-
-          {galleryImages.length === 1 && (
-            <div className="hidden aspect-[4/3] w-full overflow-hidden bg-[#D8CFC2]/25 lg:block">
-              <img
-                src={product.cover}
-                alt={`${product.name} — detalhe de textura`}
-                onError={(e) => {
-                  e.currentTarget.src = PLACEHOLDER_GARMENT_IMAGE;
-                }}
-                className="h-full w-full scale-110 object-cover object-center"
-              />
-            </div>
-          )}
         </div>
 
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-[#8C867E]">
-            {ENTITY_LABELS[entityType]} · {product.category}
-          </span>
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <nav
+            aria-label="Caminho da peça"
+            className="text-[11px] tracking-[0.04em] text-[#5E5851]"
+          >
+            {ENTITY_LABELS[entityType]} <span className="mx-1.5">/</span>{" "}
+            {product.category}
+          </nav>
 
-          <h1 className="editorial-display mt-3 text-[32px] text-[#1C1B1A] md:text-[38px]">
+          <h1 className="editorial-display mt-3 text-[34px] text-[#1C1B1A] md:text-[42px]">
             {product.name}
           </h1>
 
@@ -240,9 +229,9 @@ export function ProductDetailPage() {
             {formatBRL(product.price)}
           </p>
 
-          <div className="mt-8 border-t border-[#8C867E]/25 pt-6">
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.12em]">
-              <span className="text-[#8C867E]">Cor</span>
+          <div className="mt-9 border-t border-[#1C1B1A]/12 pt-6">
+            <div className="flex items-center justify-between text-[10.5px] uppercase tracking-[0.14em]">
+              <span className="text-[#5E5851]">Cor</span>
               <span className="text-[#1C1B1A]">{product.color}</span>
             </div>
 
@@ -268,10 +257,10 @@ export function ProductDetailPage() {
                           );
                         }
                       }}
-                      className={`border px-3 py-1.5 text-[11px] tracking-[0.06em] transition-colors ${
+                      className={`border px-3.5 py-2 text-[11px] tracking-[0.06em] transition-colors ${
                         isActive
                           ? "border-[#1C1B1A] bg-[#1C1B1A] text-[#F5F2EC]"
-                          : "border-[#8C867E]/35 text-[#1C1B1A] hover:border-[#1C1B1A]"
+                          : "border-[#1C1B1A]/20 text-[#1C1B1A] hover:border-[#1C1B1A]"
                       }`}
                     >
                       {color}
@@ -282,9 +271,9 @@ export function ProductDetailPage() {
             )}
           </div>
 
-          <div className="mt-6">
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.12em]">
-              <span className="text-[#8C867E]">
+          <div className="mt-7">
+            <div className="flex items-center justify-between text-[10.5px] uppercase tracking-[0.14em]">
+              <span className="text-[#5E5851]">
                 {entityType === "calcados" ? "Numeração" : "Tamanho"}
               </span>
               <span className="text-[#1C1B1A]">
@@ -301,10 +290,10 @@ export function ProductDetailPage() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleSizeSelect(size)}
-                    className={`min-w-12 border px-4 py-2.5 text-[11px] uppercase tracking-[0.12em] transition-colors ${
+                    className={`h-11 min-w-12 border px-4 text-[11px] uppercase tracking-[0.12em] transition-colors ${
                       active
                         ? "border-[#1C1B1A] bg-[#1C1B1A] text-[#F5F2EC]"
-                        : "border-[#8C867E]/35 bg-transparent text-[#1C1B1A] hover:border-[#1C1B1A]"
+                        : "border-[#1C1B1A]/20 bg-transparent text-[#1C1B1A] hover:border-[#1C1B1A]"
                     }`}
                   >
                     {size}
@@ -317,13 +306,13 @@ export function ProductDetailPage() {
           <button
             type="button"
             onClick={handleAddToBag}
-            className="mt-8 w-full bg-[#1C1B1A] py-4 text-[11px] font-normal uppercase tracking-[0.18em] text-[#F5F2EC] transition-colors hover:bg-[#4A3B32]"
+            className="mt-9 h-[52px] w-full bg-[#1C1B1A] text-[10.5px] font-normal uppercase tracking-[0.2em] text-[#F5F2EC] transition-colors hover:bg-[#4A3B32]"
           >
             Adicionar à sacola
           </button>
 
-          <p className="mt-3 text-center text-[11px] tracking-[0.04em] text-[#8C867E]">
-            Envio cortesia em compras acima de R$ 1.200
+          <p className="mt-3 text-center text-[11px] tracking-[0.03em] text-[#5E5851]">
+            Envio cortesia acima de R$ 1.200
           </p>
 
           {specs && (
@@ -353,8 +342,8 @@ export function ProductDetailPage() {
       </div>
 
       {relatedProducts.length > 0 && (
-        <section className="mt-24 border-t border-[#8C867E]/25 pt-16 md:mt-32">
-          <h2 className="editorial-heading mb-10 text-[20px] text-[#1C1B1A]">
+        <section className="mt-24 border-t border-[#1C1B1A]/12 pt-16 md:mt-32">
+          <h2 className="editorial-heading mb-10 text-[18px] text-[#1C1B1A]">
             Combine com
           </h2>
           <ProductGrid products={relatedProducts} allProducts={allProducts} />

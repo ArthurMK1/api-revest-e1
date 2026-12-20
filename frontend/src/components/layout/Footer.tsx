@@ -1,31 +1,28 @@
 import { Link } from "react-router-dom";
 import { Monogram } from "../brand/Monogram";
-import { Wordmark } from "../brand/Wordmark";
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-[#8C867E]/25 bg-[#F5F2EC]">
-      <div className="mx-auto max-w-[1440px] px-5 py-16 md:px-10 md:py-20">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <div className="flex items-center gap-4">
-              <Monogram size={32} className="text-[#1C1B1A]" />
-              <Wordmark className="text-[20px]" />
+    <footer className="mt-28 border-t border-[#1C1B1A]/12 bg-[#F5F2EC]">
+      <div className="mx-auto max-w-[1440px] px-6 py-16 md:px-12 md:py-20">
+        <div className="grid grid-cols-2 gap-10 md:grid-cols-12">
+          <div className="col-span-2 md:col-span-5">
+            <div className="flex items-center gap-3.5 text-[#1C1B1A]">
+              <Monogram size={28} />
+              <span className="text-[11px] uppercase tracking-[0.18em] text-[#5E5851]">
+                São Paulo
+              </span>
             </div>
-            <p className="mt-5 max-w-sm text-xs leading-relaxed tracking-[0.02em] text-[#8C867E]">
-              Silhuetas silenciosas, matérias naturais e rigor arquitetônico.
-              Moda atemporal pensada para permanecer.
-            </p>
           </div>
 
           <div className="md:col-span-3">
-            <h3 className="text-[11px] uppercase tracking-[0.14em] text-[#1C1B1A]">
-              Navegação
+            <h3 className="text-[10.5px] uppercase tracking-[0.16em] text-[#1C1B1A]">
+              Coleção
             </h3>
-            <ul className="mt-4 space-y-2.5 text-xs text-[#8C867E]">
+            <ul className="mt-4 space-y-2.5 text-[12px] text-[#5E5851]">
               <li>
                 <Link to="/colecao" className="hover:text-[#1C1B1A]">
-                  Coleção completa
+                  Acervo completo
                 </Link>
               </li>
               <li>
@@ -56,18 +53,18 @@ export function Footer() {
           </div>
 
           <div className="md:col-span-2">
-            <h3 className="text-[11px] uppercase tracking-[0.14em] text-[#1C1B1A]">
-              A Casa
+            <h3 className="text-[10.5px] uppercase tracking-[0.16em] text-[#1C1B1A]">
+              Casa
             </h3>
-            <ul className="mt-4 space-y-2.5 text-xs text-[#8C867E]">
+            <ul className="mt-4 space-y-2.5 text-[12px] text-[#5E5851]">
               <li>
                 <Link to="/sobre" className="hover:text-[#1C1B1A]">
-                  Sobre a Revest
+                  Sobre
                 </Link>
               </li>
               <li>
                 <Link to="/conta" className="hover:text-[#1C1B1A]">
-                  Minha Conta
+                  Conta
                 </Link>
               </li>
               <li>
@@ -79,22 +76,19 @@ export function Footer() {
           </div>
 
           <div className="md:col-span-2">
-            <h3 className="text-[11px] uppercase tracking-[0.14em] text-[#1C1B1A]">
-              Atendimento
+            <h3 className="text-[10.5px] uppercase tracking-[0.16em] text-[#1C1B1A]">
+              Contato
             </h3>
-            <p className="mt-4 text-xs leading-relaxed text-[#8C867E]">
-              Segunda a Sexta
-              <br />
-              09h às 18h
-              <br />
+            <p className="mt-4 text-[12px] leading-relaxed text-[#5E5851]">
               contato@revest.com.br
+              <br />
+              Seg – Sex, 09h – 18h
             </p>
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-[#8C867E]/20 pt-8 text-[11px] tracking-[0.06em] text-[#8C867E] sm:flex-row sm:items-center">
-          <span>© {new Date().getFullYear()} REVEST. Todos os direitos reservados.</span>
-          <span>Alto Luxo · Atemporal · Minimalista</span>
+        <div className="mt-16 border-t border-[#1C1B1A]/10 pt-6 text-[10.5px] tracking-[0.12em] text-[#5E5851]">
+          © {new Date().getFullYear()} REVEST
         </div>
       </div>
     </footer>

@@ -146,11 +146,8 @@ export function CheckoutPage() {
     "w-full border-b border-[#8C867E]/45 bg-transparent py-2.5 text-sm text-[#1C1B1A] placeholder:text-[#8C867E]/70 focus:border-[#1C1B1A] focus:outline-none";
 
   return (
-    <div className="revest-fade-in mx-auto max-w-[1440px] px-5 pt-10 md:px-10 md:pt-14">
-      <span className="text-[10px] uppercase tracking-[0.2em] text-[#8C867E]">
-        Finalização
-      </span>
-      <h1 className="editorial-heading mt-2 text-[28px] text-[#1C1B1A] md:text-[34px]">
+    <div className="mx-auto max-w-[1440px] px-6 pt-12 md:px-12 md:pt-16">
+      <h1 className="editorial-heading text-[28px] text-[#1C1B1A] md:text-[34px]">
         Checkout
       </h1>
 

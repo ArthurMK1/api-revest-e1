@@ -44,8 +44,10 @@ function MinimalSelect({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`appearance-none bg-transparent py-1.5 pr-5 text-[11px] uppercase tracking-[0.12em] transition-colors focus:outline-none ${
-          value ? "text-[#4A3B32]" : "text-[#1C1B1A]"
+        className={`cursor-pointer appearance-none border-b bg-transparent py-1.5 pr-5 text-[10.5px] uppercase tracking-[0.14em] transition-colors focus:outline-none ${
+          value
+            ? "border-[#4A3B32] text-[#4A3B32]"
+            : "border-transparent text-[#1C1B1A] hover:text-[#4A3B32]"
         }`}
       >
         <option value="">{placeholder}</option>
@@ -56,8 +58,8 @@ function MinimalSelect({
         ))}
       </select>
       <ChevronDown
-        className="pointer-events-none absolute right-0 h-3 w-3 text-[#8C867E]"
-        strokeWidth={1.25}
+        className="pointer-events-none absolute right-0 h-3 w-3 text-[#5E5851]"
+        strokeWidth={1.15}
       />
     </div>
   );
@@ -82,18 +84,17 @@ export function FilterBar({
   onClearAll,
 }: FilterBarProps) {
   const hasFilters = Boolean(
-    selectedType || selectedCategory || selectedSize || selectedColor || searchQuery
+    selectedType ||
+      selectedCategory ||
+      selectedSize ||
+      selectedColor ||
+      searchQuery
   );
 
   return (
-    <div className="border-y border-[#8C867E]/25 py-3.5">
+    <div className="border-y border-[#1C1B1A]/12 py-3.5">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        {/* Filtros à esquerda */}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5">
-          <span className="text-[11px] uppercase tracking-[0.12em] text-[#8C867E]">
-            Filtrar por
-          </span>
-
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-2.5">
           {onTypeChange && (
             <MinimalSelect
               id="filter-type"
@@ -142,17 +143,16 @@ export function FilterBar({
             <button
               type="button"
               onClick={onClearAll}
-              className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.1em] text-[#4A3B32] transition-opacity hover:opacity-75"
+              className="inline-flex items-center gap-1 text-[10.5px] uppercase tracking-[0.12em] text-[#4A3B32] transition-opacity hover:opacity-70"
             >
-              <X className="h-3 w-3" strokeWidth={1.25} />
+              <X className="h-3 w-3" strokeWidth={1.15} />
               Limpar
             </button>
           )}
         </div>
 
-        {/* Ordenação e contagem à direita */}
-        <div className="flex items-center justify-between gap-6 md:justify-end">
-          <span className="text-[11px] tracking-[0.06em] text-[#8C867E]">
+        <div className="flex items-center justify-between gap-7 md:justify-end">
+          <span className="text-[11px] tabular-nums tracking-[0.06em] text-[#5E5851] md:hidden">
             {totalCount} {totalCount === 1 ? "peça" : "peças"}
           </span>
 
@@ -167,14 +167,16 @@ export function FilterBar({
               { value: "price_desc", label: "Maior preço" },
               { value: "name_asc", label: "Nome A–Z" },
             ]}
-            onChange={(value) => onSortChange((value || "featured") as SortOption)}
+            onChange={(value) =>
+              onSortChange((value || "featured") as SortOption)
+            }
           />
         </div>
       </div>
 
       {searchQuery && (
-        <p className="mt-3 border-t border-[#8C867E]/15 pt-2.5 text-[11px] tracking-[0.04em] text-[#8C867E]">
-          Buscando por: <span className="text-[#1C1B1A]">“{searchQuery}”</span>
+        <p className="mt-3 border-t border-[#1C1B1A]/10 pt-2.5 text-[11px] tracking-[0.04em] text-[#5E5851]">
+          Busca: <span className="text-[#1C1B1A]">“{searchQuery}”</span>
         </p>
       )}
     </div>

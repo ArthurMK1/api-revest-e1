@@ -3,7 +3,9 @@
 
 @theme {
   --color-revest-bg: #f5f2ec;
+  --color-revest-plate: #ece7de;
   --color-revest-ink: #1c1b1a;
+  --color-revest-ink-secondary: #5e5851;
   --color-revest-sand: #d8cfc2;
   --color-revest-muted: #8c867e;
   --color-revest-espresso: #4a3b32;

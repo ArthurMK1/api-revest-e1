@@ -77,7 +77,6 @@ export function CatalogPage() {
     return allCatalog.filter((item) => item.entityType === selectedType);
   }, [allCatalog, selectedType]);
 
-  // Opções dinâmicas de filtro populadas pelos dados reais da API
   const filterOptions = useMemo(() => {
     const categories = new Set<string>();
     const sizes = new Set<string>();
@@ -168,18 +167,19 @@ export function CatalogPage() {
     : selectedType
       ? ENTITY_LABELS[selectedType]
       : searchQuery
-        ? "Resultados da Busca"
+        ? "Busca"
         : "Coleção";
 
   return (
-    <div className="revest-fade-in mx-auto max-w-[1440px] px-5 pt-10 md:px-10 md:pt-14">
-      <div className="mb-8 flex flex-col gap-2 md:mb-10">
-        <span className="text-[10px] uppercase tracking-[0.2em] text-[#8C867E]">
-          Revest · Acervo Completo
-        </span>
+    <div className="mx-auto max-w-[1440px] px-6 pt-12 md:px-12 md:pt-16">
+      <div className="mb-8 flex items-baseline justify-between gap-4">
         <h1 className="editorial-heading text-[28px] text-[#1C1B1A] md:text-[36px]">
           {headingTitle}
         </h1>
+        <span className="hidden text-[11px] tabular-nums tracking-[0.06em] text-[#5E5851] md:inline">
+          {filteredProducts.length}{" "}
+          {filteredProducts.length === 1 ? "peça" : "peças"}
+        </span>
       </div>
 
       <FilterBar
@@ -203,21 +203,21 @@ export function CatalogPage() {
         onClearAll={clearAll}
       />
 
-      <div className="mt-10 md:mt-14">
+      <div className="mt-12 md:mt-16">
         {loading && <ProductSkeleton count={6} />}
 
         {!loading && error && (
-          <div className="border border-[#8C867E]/30 bg-[#D8CFC2]/15 px-6 py-20 text-center">
+          <div className="border-y border-[#1C1B1A]/15 py-20 text-center">
             <p className="font-editorial text-2xl font-light text-[#1C1B1A]">
               Não foi possível acessar o catálogo.
             </p>
-            <p className="mx-auto mt-2 max-w-md text-xs text-[#8C867E]">
+            <p className="mx-auto mt-2 max-w-md text-xs text-[#5E5851]">
               {error}
             </p>
             <button
               type="button"
               onClick={() => void fetchAll()}
-              className="mt-8 border border-[#1C1B1A] px-8 py-3 text-[11px] uppercase tracking-[0.16em] text-[#1C1B1A] transition-colors hover:bg-[#1C1B1A] hover:text-[#F5F2EC]"
+              className="mt-8 border border-[#1C1B1A] px-8 py-3 text-[10.5px] uppercase tracking-[0.18em] text-[#1C1B1A] transition-colors hover:bg-[#1C1B1A] hover:text-[#F5F2EC]"
             >
               Tentar novamente
             </button>
@@ -225,17 +225,17 @@ export function CatalogPage() {
         )}
 
         {!loading && !error && allCatalog.length === 0 && (
-          <div className="border border-[#8C867E]/30 bg-[#D8CFC2]/15 px-6 py-20 text-center">
+          <div className="border-y border-[#1C1B1A]/15 py-20 text-center">
             <p className="font-editorial text-2xl font-light text-[#1C1B1A]">
               Nenhuma peça publicada no catálogo.
             </p>
-            <p className="mx-auto mt-2 max-w-md text-xs text-[#8C867E]">
+            <p className="mx-auto mt-2 max-w-md text-xs text-[#5E5851]">
               Assim que novas peças forem cadastradas na API, elas aparecerão
               automaticamente nesta vitrine.
             </p>
             <Link
               to="/conta?aba=atelie"
-              className="mt-8 inline-block border border-[#1C1B1A] px-8 py-3 text-[11px] uppercase tracking-[0.16em] text-[#1C1B1A] transition-colors hover:bg-[#1C1B1A] hover:text-[#F5F2EC]"
+              className="mt-8 inline-block border border-[#1C1B1A] px-8 py-3 text-[10.5px] uppercase tracking-[0.18em] text-[#1C1B1A] transition-colors hover:bg-[#1C1B1A] hover:text-[#F5F2EC]"
             >
               Ir para o Ateliê
             </Link>
@@ -246,14 +246,14 @@ export function CatalogPage() {
           !error &&
           allCatalog.length > 0 &&
           filteredProducts.length === 0 && (
-            <div className="border border-[#8C867E]/30 bg-[#D8CFC2]/15 px-6 py-20 text-center">
+            <div className="border-y border-[#1C1B1A]/15 py-20 text-center">
               <p className="font-editorial text-2xl font-light text-[#1C1B1A]">
                 Nenhuma peça corresponde aos filtros selecionados.
               </p>
               <button
                 type="button"
                 onClick={clearAll}
-                className="mt-7 border border-[#1C1B1A] px-8 py-3 text-[11px] uppercase tracking-[0.16em] text-[#1C1B1A] transition-colors hover:bg-[#1C1B1A] hover:text-[#F5F2EC]"
+                className="mt-7 border border-[#1C1B1A] px-8 py-3 text-[10.5px] uppercase tracking-[0.18em] text-[#1C1B1A] transition-colors hover:bg-[#1C1B1A] hover:text-[#F5F2EC]"
               >
                 Limpar filtros
               </button>
