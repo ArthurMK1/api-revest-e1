@@ -26,9 +26,9 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
     const parts = authHeader.split(" ")
     const [scheme, token] = parts;
 
-    if(parts.length !== 2 || scheme !== "bearer" || !token){
+    if(parts.length !== 2 || !scheme || scheme.toLowerCase() !== "bearer" || !token){
         res.status(401).json({
-            message: "Token mal formatado. Use o padrão: Bearer "
+            message: "Token mal formatado. Use o padrão: Bearer <token>."
         });
         return;
     }
@@ -36,7 +36,7 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
     const jwtSecret = process.env.JWT_SECRET 
 
     if(!jwtSecret){
-        console.error.apply("JWT_SECRET não configurado");
+        console.error("JWT_SECRET não configurado");
 
         res.status(500).json({
             message: "Erro de configuração interna"
@@ -48,7 +48,7 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
 
         if (typeof decoded === "string" || !decoded.sub){
             res.status(401).json({
-                Message: "Token invalido."
+                message: "Token inválido."
             });
             return;
         }

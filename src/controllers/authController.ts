@@ -2,7 +2,6 @@ import type {Request, Response} from "express";
 import bcrypt from "bcrypt";
 import type { IUserRepository } from "../repositories/IUserRepository.js";
 import jwt from "jsonwebtoken";
-import { email } from "zod";
 
 
 // Classe responsavel pelas operações de AUTENCICAÇÃO/CADASTRO de usuarios
@@ -19,16 +18,16 @@ export class AuthController {
             const{name, email, password }= req.body;
 
             if(!name || !email || !password){
-                return res.status(200).json({message: "Nome, email e senha são obrigatórios"});
+                return res.status(400).json({message: "Nome, email e senha são obrigatórios"});
             };
-            if(password.length <6){
-                return res.status(200).json({message: "A senha deve ter pelo menos 6 caracteres."})
+            if(password.length < 6){
+                return res.status(400).json({message: "A senha deve ter pelo menos 6 caracteres."});
             };
             const patternEmail = String(email).trim().toLowerCase(); // Padronização do email sem espaços e em minusculos
-            const userAlreadyExists = await this.userRepository.findByEmail(patternEmail); // Busca se caso o email ja  foi usado
+            const userAlreadyExists = await this.userRepository.findByEmail(patternEmail); // Busca se caso o email ja foi usado
             if(userAlreadyExists){
-                res.status(400).json({
-                    message: "Usuario já cadastrado"
+                return res.status(400).json({
+                    message: "Usuário já cadastrado."
                 });
             };
             const saltRounds = 10
@@ -60,7 +59,7 @@ export class AuthController {
             const { email, password} = req.body;
             // Validação basica de entrada
             if (!email || !password){
-                return res.status(500).json({ message: "Email ou senha são obrigatórias"})
+                return res.status(400).json({ message: "Email e senha são obrigatórios." });
             }
             const patternEmail = String(email).trim().toLowerCase();
 
@@ -68,18 +67,18 @@ export class AuthController {
             const user = await this.userRepository.findByEmail(patternEmail)
 
             if(!user){
-                return res.status(400).json({message: "Email ou senha inválidos"})
+                return res.status(401).json({message: "Email ou senha inválidos."})
             }
 
-            // Compara a senha digitada com o hash (bcript) salva no Db
+            // Compara a senha digitada com o hash (bcrypt) salvo no Db
             const ispasswordValid = await bcrypt.compare(
                 String(password),
                 user.password
             );
-            if (ispasswordValid){
+            if (!ispasswordValid){
                 return res.status(401).json({
-                    message: "Email ou senha inválidos"
-                })
+                    message: "Email ou senha inválidos."
+                });
             }
 
             // Configuração JWT

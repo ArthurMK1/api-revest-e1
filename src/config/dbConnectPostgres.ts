@@ -11,8 +11,6 @@ import { PrismaPg } from "@prisma/adapter-pg";
 
 // BIblioteca postgre (node postgre)
 import pg from "pg";
-import { queryObjects } from "node:v8";
-import { Query } from "mongoose";
 
 // Armazena o ID do usuário isolado durante todo o ciclo de requisição HTTP
 export const rlsStorage = new AsyncLocalStorage<string>();
@@ -26,26 +24,28 @@ const pool = new pg.Pool ({ connectionString });
 // Incorpora o Pool no nosso adaptador 
 const adapter = new PrismaPg(pool);
 
-// Intancia o PrismaClient e passa o adaptador como configuração
-const basePrisma = new PrismaClient ({adapter})
-const prisma = basePrisma.$extends({
+// Instancia o PrismaClient e passa o adaptador como configuração
+export const basePrisma = new PrismaClient({ adapter });
 
-    query:{
-        roupa:{
-            async $allOperations({args, query}){
+const prisma = basePrisma.$extends({
+    query: {
+        roupa: {
+            async $allOperations({ args, query }) {
                 const userId = rlsStorage.getStore();
 
-                if(!userId){
-                    return query (args);
+                if (!userId) {
+                    return query(args);
                 }
-                const [,result] = await basePrisma.$transaction([
 
-                    basePrisma.$executeRaw `SELECT set_config('app.current_user_id', ${userId}, true)`,
+                const [, result] = await basePrisma.$transaction([
+                    basePrisma.$executeRaw`SELECT set_config('app.current_user_id', ${userId}, true)`,
                     query(args),
-                ])
-            }
-        }
-    }
-})
+                ]);
 
-export default basePrisma;
+                return result;
+            },
+        },
+    },
+});
+
+export default prisma;
