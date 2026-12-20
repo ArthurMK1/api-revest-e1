@@ -71,6 +71,7 @@ export function normalizeRoupa(raw: RawRoupa): Roupa {
 export interface RequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   auth?: boolean;
+  optionalAuth?: boolean;
   skipUnauthorizedHandler?: boolean;
 }
 
@@ -81,6 +82,7 @@ export async function apiRequest<T>(
   const {
     body,
     auth = false,
+    optionalAuth = false,
     skipUnauthorizedHandler = false,
     headers: customHeaders,
     ...rest
@@ -90,7 +92,7 @@ export async function apiRequest<T>(
   if (body !== undefined && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
-  if (auth && currentToken) {
+  if ((auth || optionalAuth) && currentToken) {
     headers.set("Authorization", `Bearer ${currentToken}`);
   }
 

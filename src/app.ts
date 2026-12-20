@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import type { Request, Response } from "express";
 import Roupa from "./models/Roupa.js"
@@ -14,11 +15,21 @@ import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js";
 const app = express();
 
 //PROTEÇÃO DO CABEÇALHO HTTP NA CAMADA DE ENTRADA
-app.use(helmet());
+app.use(
+    helmet({
+        crossOriginResourcePolicy: { policy: "cross-origin" },
+    })
+);
 
-//CORS: LIBERAÇÃO CONTROLADA DE CONSUMO EXTERNO
-const allowedOrigins = process.env.CORS_ORIGIN
-    ? process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim()): "*"
+//CORS: LIBERAÇÃO CONTROLADA DE CONSUMO EXTERNO (suporta "*" como string ou lista separada por vírgula)
+const rawCorsOrigin = process.env.CORS_ORIGIN?.trim();
+const allowedOrigins =
+    !rawCorsOrigin || rawCorsOrigin === "*"
+        ? "*"
+        : rawCorsOrigin
+              .split(",")
+              .map((origin) => origin.trim())
+              .filter(Boolean);
 
 app.use(
     cors({

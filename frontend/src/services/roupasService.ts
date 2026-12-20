@@ -18,6 +18,8 @@ interface MessageResponse {
 export async function listRoupas(): Promise<Roupa[]> {
   const data = await apiRequest<Array<Record<string, unknown>>>("/roupas", {
     method: "GET",
+    optionalAuth: true,
+    skipUnauthorizedHandler: true,
   });
   return Array.isArray(data) ? data.map(normalizeRoupa) : [];
 }
@@ -35,6 +37,8 @@ export async function searchRoupas(filters: RoupaFilters): Promise<Roupa[]> {
   const path = query ? `/roupas/busca?${query}` : "/roupas";
   const data = await apiRequest<Array<Record<string, unknown>>>(path, {
     method: "GET",
+    optionalAuth: true,
+    skipUnauthorizedHandler: true,
   });
   return Array.isArray(data) ? data.map(normalizeRoupa) : [];
 }
@@ -42,7 +46,7 @@ export async function searchRoupas(filters: RoupaFilters): Promise<Roupa[]> {
 export async function getRoupaById(id: string): Promise<Roupa> {
   const data = await apiRequest<Record<string, unknown>>(
     `/roupas/${encodeURIComponent(id)}`,
-    { method: "GET" }
+    { method: "GET", optionalAuth: true, skipUnauthorizedHandler: true }
   );
   return normalizeRoupa(data);
 }

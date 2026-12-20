@@ -71,3 +71,34 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
 
 
 }
+
+export function optionalAuthMiddleware(req: Request, res: Response, next: NextFunction): void {
+    const authHeader = req.headers.authorization;
+    if (!authHeader) {
+        next();
+        return;
+    }
+
+    const parts = authHeader.split(" ");
+    const [scheme, token] = parts;
+    const jwtSecret = process.env.JWT_SECRET;
+
+    if (parts.length !== 2 || !scheme || scheme.toLowerCase() !== "bearer" || !token || !jwtSecret) {
+        next();
+        return;
+    }
+
+    try {
+        const decoded = jwt.verify(token, jwtSecret) as JwtPayload | string;
+        if (typeof decoded === "string" || !decoded.sub) {
+            next();
+            return;
+        }
+        req.userId = decoded.sub;
+        rlsStorage.run(decoded.sub, () => {
+            next();
+        });
+    } catch {
+        next();
+    }
+}

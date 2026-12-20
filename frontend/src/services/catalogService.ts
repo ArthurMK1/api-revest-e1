@@ -49,7 +49,7 @@ export async function listByEntity(
 ): Promise<CatalogItem[]> {
   const data = await apiRequest<Array<Record<string, unknown>>>(
     `/${entityType}`,
-    { method: "GET" }
+    { method: "GET", optionalAuth: true, skipUnauthorizedHandler: true }
   );
   return Array.isArray(data)
     ? data.map((item) => attachEntity(item, entityType))
@@ -64,6 +64,8 @@ export async function searchByEntity(
   const path = query ? `/${entityType}/busca?${query}` : `/${entityType}`;
   const data = await apiRequest<Array<Record<string, unknown>>>(path, {
     method: "GET",
+    optionalAuth: true,
+    skipUnauthorizedHandler: true,
   });
   return Array.isArray(data)
     ? data.map((item) => attachEntity(item, entityType))
@@ -76,7 +78,7 @@ export async function getByEntityAndId(
 ): Promise<CatalogItem> {
   const data = await apiRequest<Record<string, unknown>>(
     `/${entityType}/${encodeURIComponent(id)}`,
-    { method: "GET" }
+    { method: "GET", optionalAuth: true, skipUnauthorizedHandler: true }
   );
   return attachEntity(data, entityType);
 }
