@@ -1,14 +1,35 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import type { Roupa } from "../types";
-import { listRoupas } from "../services/roupasService";
+import type { CatalogItem } from "../types";
+import { listAllCatalog } from "../services/catalogService";
 import { ProductGrid } from "../components/product/ProductGrid";
 import { ProductSkeleton } from "../components/product/ProductSkeleton";
 import { Monogram } from "../components/brand/Monogram";
 
+const CATEGORY_GATEWAYS = [
+  {
+    title: "Roupas",
+    subtitle: "Alfaiataria & Malharia",
+    to: "/colecao?tipo=roupas",
+    image: "/images/prod-roupa-alfaiataria.jpg",
+  },
+  {
+    title: "Calçados",
+    subtitle: "Couro & Forma",
+    to: "/colecao?tipo=calcados",
+    image: "/images/prod-calcado-mocassim.jpg",
+  },
+  {
+    title: "Bolsas",
+    subtitle: "Silhuetas Estruturadas",
+    to: "/colecao?tipo=bolsas",
+    image: "/images/prod-bolsa-tote.jpg",
+  },
+] as const;
+
 export function HomePage() {
-  const [products, setProducts] = useState<Roupa[]>([]);
+  const [products, setProducts] = useState<CatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -16,7 +37,7 @@ export function HomePage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await listRoupas();
+      const data = await listAllCatalog();
       setProducts(data);
     } catch (err) {
       setError(
@@ -84,8 +105,8 @@ export function HomePage() {
               Atemporalidade na matéria e na forma.
             </h1>
             <p className="mt-6 max-w-sm text-[13px] font-light leading-relaxed text-[#8C867E]">
-              Alfaiataria arquitetônica, lãs naturais e linho puro em uma
-              paleta silenciosa desenhada para atravessar estações.
+              Roupas de alfaiataria, calçados em couro e bolsas arquitetônicas
+              em uma paleta silenciosa desenhada para atravessar estações.
             </p>
             <div className="mt-10">
               <Link
@@ -99,7 +120,33 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Grade Curada de Produtos (dados 100% reais da API) */}
+      {/* Portal editorial das 3 linhas: Roupas, Calçados e Bolsas */}
+      <section className="mx-auto max-w-[1440px] px-5 pt-20 md:px-10 md:pt-24">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 md:gap-8">
+          {CATEGORY_GATEWAYS.map((entry) => (
+            <Link key={entry.title} to={entry.to} className="group block">
+              <div className="aspect-[3/4] w-full overflow-hidden bg-[#D8CFC2]/25">
+                <img
+                  src={entry.image}
+                  alt={entry.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+              </div>
+              <div className="mt-4 flex items-baseline justify-between">
+                <h2 className="editorial-heading text-[16px] text-[#1C1B1A] group-hover:text-[#4A3B32]">
+                  {entry.title}
+                </h2>
+                <span className="text-[11px] tracking-[0.06em] text-[#8C867E]">
+                  {entry.subtitle}
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Grade Curada de Produtos (dados 100% reais do PostgreSQL) */}
       <section className="mx-auto max-w-[1440px] px-5 pt-20 md:px-10 md:pt-28">
         <div className="mb-10 flex flex-col items-start justify-between gap-4 border-b border-[#8C867E]/25 pb-5 sm:flex-row sm:items-end">
           <div>
@@ -147,8 +194,8 @@ export function HomePage() {
               O catálogo aguarda novas peças do ateliê.
             </p>
             <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-[#8C867E]">
-              Nenhuma peça foi cadastrada na API até o momento. Acesse a área do
-              Ateliê em sua conta para publicar a coleção.
+              Nenhuma peça foi retornada pela API até o momento. Acesse o Ateliê
+              em sua conta para gerenciar o acervo.
             </p>
             <Link
               to="/conta?aba=atelie"
@@ -186,9 +233,9 @@ export function HomePage() {
               O luxo que dispensa excessos.
             </h2>
             <p className="mt-6 max-w-md text-[13px] font-light leading-relaxed text-[#8C867E]">
-              Cada peça parte da pureza do tecido: linho europeu, cashmere
-              escovado e lã double-face cortados com precisão arquitetônica para
-              envelhecer com serenidade junto a quem veste.
+              Cada peça parte da pureza do material: linho europeu, cashmere
+              escovado, lã double-face e couro de curtimento vegetal cortados
+              com precisão arquitetônica.
             </p>
             <Link
               to="/sobre"

@@ -1,23 +1,36 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import type { Roupa } from "../types";
-import { getRoupaById, listRoupas } from "../services/roupasService";
+import type { CatalogItem, ProductEntityType } from "../types";
+import {
+  ENTITY_LABELS,
+  getByEntityAndId,
+  isValidEntityType,
+  listByEntity,
+} from "../services/catalogService";
 import { useCart } from "../context/CartContext";
 import { useToast } from "../context/ToastContext";
-import { formatBRL, normalizeText, PLACEHOLDER_GARMENT_IMAGE } from "../utils/format";
+import {
+  formatBRL,
+  normalizeText,
+  PLACEHOLDER_GARMENT_IMAGE,
+} from "../utils/format";
 import { getEditorialSpecs, groupProductVariants } from "../utils/editorial";
 import { Accordion } from "../components/product/Accordion";
 import { ProductGrid } from "../components/product/ProductGrid";
 
 export function ProductDetailPage() {
-  const { id } = useParams<{ id: string }>();
+  const { tipo, id } = useParams<{ tipo?: string; id: string }>();
+  const entityType: ProductEntityType = isValidEntityType(tipo)
+    ? tipo
+    : "roupas";
+
   const navigate = useNavigate();
   const { addItem } = useCart();
   const { showToast } = useToast();
 
-  const [product, setProduct] = useState<Roupa | null>(null);
-  const [allProducts, setAllProducts] = useState<Roupa[]>([]);
+  const [product, setProduct] = useState<CatalogItem | null>(null);
+  const [allProducts, setAllProducts] = useState<CatalogItem[]>([]);
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +46,10 @@ export function ProductDetailPage() {
     setLoading(true);
     setError(null);
 
-    Promise.all([getRoupaById(id), listRoupas().catch(() => [])])
+    Promise.all([
+      getByEntityAndId(entityType, id),
+      listByEntity(entityType).catch(() => []),
+    ])
       .then(([item, list]) => {
         if (cancelled) return;
         setProduct(item);
@@ -56,7 +72,7 @@ export function ProductDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [entityType, id]);
 
   const variantGroup = useMemo(() => {
     if (!product) return null;
@@ -68,9 +84,10 @@ export function ProductDetailPage() {
     return getEditorialSpecs(
       product.category,
       product.color,
-      selectedSize || product.size
+      selectedSize || product.size,
+      entityType
     );
-  }, [product, selectedSize]);
+  }, [product, selectedSize, entityType]);
 
   const relatedProducts = useMemo(() => {
     if (!product) return [];
@@ -82,7 +99,8 @@ export function ProductDetailPage() {
         normalizeText(item.category) === normalizeText(product.category)
     );
     const fallback = allProducts.filter(
-      (item) => item.id !== product.id && normalizeText(item.name) !== currentName
+      (item) =>
+        item.id !== product.id && normalizeText(item.name) !== currentName
     );
     return (sameCategory.length > 0 ? sameCategory : fallback).slice(0, 3);
   }, [allProducts, product]);
@@ -140,7 +158,7 @@ export function ProductDetailPage() {
       (item) => item.size.trim().toUpperCase() === size
     );
     if (matchingVariant && matchingVariant.id !== product.id) {
-      navigate(`/produto/${encodeURIComponent(matchingVariant.id)}`, {
+      navigate(`/produto/${entityType}/${encodeURIComponent(matchingVariant.id)}`, {
         replace: true,
       });
     }
@@ -156,14 +174,16 @@ export function ProductDetailPage() {
       {/* Navegação de retorno */}
       <div className="mb-8 flex items-center justify-between text-[11px] uppercase tracking-[0.12em] text-[#8C867E]">
         <Link
-          to="/colecao"
+          to={`/colecao?tipo=${entityType}`}
           className="inline-flex items-center gap-2 transition-colors hover:text-[#1C1B1A]"
         >
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.25} />
-          Voltar à coleção
+          Voltar a {ENTITY_LABELS[entityType]}
         </Link>
         <Link
-          to={`/colecao?categoria=${encodeURIComponent(product.category)}`}
+          to={`/colecao?tipo=${entityType}&categoria=${encodeURIComponent(
+            product.category
+          )}`}
           className="hidden hover:text-[#1C1B1A] sm:inline"
         >
           {product.category}
@@ -172,7 +192,6 @@ export function ProductDetailPage() {
 
       {/* Layout 2 colunas: ~65% galeria vertical / ~35% coluna de compra */}
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.85fr_1fr] lg:gap-16">
-        {/* Coluna Esquerda: Galeria vertical em grande formato */}
         <div className="space-y-4">
           {galleryImages.map((src, index) => (
             <div
@@ -194,7 +213,6 @@ export function ProductDetailPage() {
             </div>
           ))}
 
-          {/* Enquadramento editorial adicional para ritmo vertical quando há apenas 1 capa */}
           {galleryImages.length === 1 && (
             <div className="hidden aspect-[4/3] w-full overflow-hidden bg-[#D8CFC2]/25 lg:block">
               <img
@@ -209,10 +227,9 @@ export function ProductDetailPage() {
           )}
         </div>
 
-        {/* Coluna Direita: Informações de compra */}
         <div className="lg:sticky lg:top-28 lg:self-start">
           <span className="text-[10px] uppercase tracking-[0.2em] text-[#8C867E]">
-            {product.category}
+            {ENTITY_LABELS[entityType]} · {product.category}
           </span>
 
           <h1 className="editorial-display mt-3 text-[32px] text-[#1C1B1A] md:text-[38px]">
@@ -223,7 +240,6 @@ export function ProductDetailPage() {
             {formatBRL(product.price)}
           </p>
 
-          {/* Cor */}
           <div className="mt-8 border-t border-[#8C867E]/25 pt-6">
             <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.12em]">
               <span className="text-[#8C867E]">Cor</span>
@@ -245,7 +261,9 @@ export function ProductDetailPage() {
                       onClick={() => {
                         if (target && target.id !== product.id) {
                           navigate(
-                            `/produto/${encodeURIComponent(target.id)}`,
+                            `/produto/${entityType}/${encodeURIComponent(
+                              target.id
+                            )}`,
                             { replace: true }
                           );
                         }
@@ -264,10 +282,11 @@ export function ProductDetailPage() {
             )}
           </div>
 
-          {/* Seletor de Tamanho */}
           <div className="mt-6">
             <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.12em]">
-              <span className="text-[#8C867E]">Tamanho</span>
+              <span className="text-[#8C867E]">
+                {entityType === "calcados" ? "Numeração" : "Tamanho"}
+              </span>
               <span className="text-[#1C1B1A]">
                 {selectedSize || product.size}
               </span>
@@ -295,7 +314,6 @@ export function ProductDetailPage() {
             </div>
           </div>
 
-          {/* CTA principal */}
           <button
             type="button"
             onClick={handleAddToBag}
@@ -308,7 +326,6 @@ export function ProductDetailPage() {
             Envio cortesia em compras acima de R$ 1.200
           </p>
 
-          {/* Acordeões + */}
           {specs && (
             <div className="mt-10">
               <Accordion
@@ -320,7 +337,7 @@ export function ProductDetailPage() {
                   },
                   {
                     id: "medidas",
-                    title: "Medidas e Caimento",
+                    title: specs.measurementsLabel,
                     content: specs.measurements,
                   },
                   {
@@ -335,7 +352,6 @@ export function ProductDetailPage() {
         </div>
       </div>
 
-      {/* Relacionados */}
       {relatedProducts.length > 0 && (
         <section className="mt-24 border-t border-[#8C867E]/25 pt-16 md:mt-32">
           <h2 className="editorial-heading mb-10 text-[20px] text-[#1C1B1A]">

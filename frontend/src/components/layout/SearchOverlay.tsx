@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, X } from "lucide-react";
-import type { Roupa } from "../../types";
-import { searchRoupas } from "../../services/roupasService";
+import type { CatalogItem } from "../../types";
+import { searchAllCatalog } from "../../services/catalogService";
 import { formatBRL, PLACEHOLDER_GARMENT_IMAGE } from "../../utils/format";
 
 interface SearchOverlayProps {
@@ -14,7 +14,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<Roupa[]>([]);
+  const [results, setResults] = useState<CatalogItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,7 +52,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
 
     const timer = window.setTimeout(async () => {
       try {
-        const data = await searchRoupas({ nome: trimmed });
+        const data = await searchAllCatalog({ nome: trimmed });
         if (!cancelled) {
           setResults(data.slice(0, 6));
         }
@@ -90,10 +90,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
       aria-modal="true"
       aria-label="Busca no catálogo"
     >
-      <div
-        className="fixed inset-0 bg-[#1C1B1A]/30"
-        onClick={onClose}
-      />
+      <div className="fixed inset-0 bg-[#1C1B1A]/30" onClick={onClose} />
 
       <div className="revest-slide-down relative z-10 border-b border-[#8C867E]/30 bg-[#F5F2EC]">
         <div className="mx-auto max-w-[1440px] px-5 py-6 md:px-10 md:py-8">
@@ -110,7 +107,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar peças por nome (ex.: sobretudo, linho, suéter)..."
+              placeholder="Buscar roupas, calçados ou bolsas..."
               className="w-full bg-transparent text-sm text-[#1C1B1A] placeholder:text-[#8C867E] focus:outline-none md:text-base"
             />
             <button
@@ -163,11 +160,15 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
               <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-6">
                 {results.map((item) => (
                   <button
-                    key={item.id}
+                    key={`${item.entityType}-${item.id}`}
                     type="button"
                     onClick={() => {
                       onClose();
-                      navigate(`/produto/${encodeURIComponent(item.id)}`);
+                      navigate(
+                        `/produto/${item.entityType}/${encodeURIComponent(
+                          item.id
+                        )}`
+                      );
                     }}
                     className="group text-left"
                   >

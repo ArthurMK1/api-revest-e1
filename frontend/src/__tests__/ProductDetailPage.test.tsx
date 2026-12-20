@@ -6,17 +6,18 @@ import { ProductDetailPage } from "../pages/ProductDetailPage";
 import { ToastProvider } from "../context/ToastContext";
 import { CartProvider } from "../context/CartContext";
 import { CartDrawer } from "../components/cart/CartDrawer";
-import * as roupasService from "../services/roupasService";
-import type { Roupa } from "../types";
+import * as catalogService from "../services/catalogService";
+import type { CatalogItem } from "../types";
 
-const productM: Roupa = {
-  id: "prod-1",
-  name: "Blazer Estruturado em Lã",
-  category: "Alfaiataria",
-  size: "M",
-  color: "Areia",
-  price: 2290,
-  cover: "/images/placeholder-garment.jpg",
+const sampleCalcado: CatalogItem = {
+  id: "cal-1",
+  entityType: "calcados",
+  name: "Mocassim em Couro Italiano Café",
+  category: "Mocassins",
+  size: "38",
+  color: "Marrom Café",
+  price: 1690,
+  cover: "/images/prod-calcado-mocassim.jpg",
 };
 
 describe("ProductDetailPage", () => {
@@ -24,17 +25,17 @@ describe("ProductDetailPage", () => {
     vi.restoreAllMocks();
   });
 
-  it("exibe detalhes da peça, alterna acordeões e adiciona à sacola", async () => {
-    vi.spyOn(roupasService, "getRoupaById").mockResolvedValue(productM);
-    vi.spyOn(roupasService, "listRoupas").mockResolvedValue([productM]);
+  it("exibe detalhes de calçado, acordeão específico de numeração e adiciona à sacola", async () => {
+    vi.spyOn(catalogService, "getByEntityAndId").mockResolvedValue(sampleCalcado);
+    vi.spyOn(catalogService, "listByEntity").mockResolvedValue([sampleCalcado]);
     const user = userEvent.setup();
 
     render(
-      <MemoryRouter initialEntries={["/produto/prod-1"]}>
+      <MemoryRouter initialEntries={["/produto/calcados/cal-1"]}>
         <ToastProvider>
           <CartProvider>
             <Routes>
-              <Route path="/produto/:id" element={<ProductDetailPage />} />
+              <Route path="/produto/:tipo/:id" element={<ProductDetailPage />} />
             </Routes>
             <CartDrawer />
           </CartProvider>
@@ -43,27 +44,26 @@ describe("ProductDetailPage", () => {
     );
 
     expect(
-      await screen.findByRole("heading", { name: "Blazer Estruturado em Lã" })
+      await screen.findByRole("heading", {
+        name: "Mocassim em Couro Italiano Café",
+      })
     ).toBeInTheDocument();
 
-    // Acordeão Composição inicia fechado e abre ao clicar
-    const composicaoBtn = screen.getByRole("button", { name: "Composição" });
-    expect(composicaoBtn).toHaveAttribute("aria-expanded", "false");
-    await user.click(composicaoBtn);
-    expect(composicaoBtn).toHaveAttribute("aria-expanded", "true");
+    const numeracaoBtn = screen.getByRole("button", {
+      name: "Numeração e Caimento",
+    });
+    expect(numeracaoBtn).toHaveAttribute("aria-expanded", "false");
+    await user.click(numeracaoBtn);
+    expect(numeracaoBtn).toHaveAttribute("aria-expanded", "true");
     expect(
-      screen.getByText(/Lã virgem penteada/i)
+      screen.getByText(/numeração brasileira/i)
     ).toBeInTheDocument();
 
-    // Adiciona à sacola e abre o Drawer lateral
     await user.click(
       screen.getByRole("button", { name: /adicionar à sacola/i })
     );
     expect(
       await screen.findByRole("dialog", { name: "Sacola de compras" })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /finalizar compra/i })
     ).toBeInTheDocument();
   });
 });

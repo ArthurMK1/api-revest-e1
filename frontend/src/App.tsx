@@ -31,6 +31,7 @@ export function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/colecao" element={<CatalogPage />} />
+                <Route path="/produto/:tipo/:id" element={<ProductDetailPage />} />
                 <Route path="/produto/:id" element={<ProductDetailPage />} />
                 <Route path="/checkout" element={<CheckoutPage />} />
                 <Route path="/conta" element={<AccountPage />} />

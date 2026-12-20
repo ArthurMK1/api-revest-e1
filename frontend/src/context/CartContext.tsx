@@ -99,6 +99,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           ...prev,
           {
             productId: product.id,
+            entityType: product.entityType ?? "roupas",
             name: product.name,
             category: product.category,
             color: product.color,

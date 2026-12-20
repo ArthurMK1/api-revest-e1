@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import type { Roupa, SortOption } from "../types";
-import { listRoupas, searchRoupas } from "../services/roupasService";
+import type { CatalogItem, ProductEntityType, SortOption } from "../types";
+import {
+  ENTITY_LABELS,
+  isValidEntityType,
+  listAllCatalog,
+  searchAllCatalog,
+} from "../services/catalogService";
 import { normalizeText } from "../utils/format";
 import { sortSizes } from "../utils/editorial";
 import { FilterBar } from "../components/product/FilterBar";
@@ -10,11 +15,15 @@ import { ProductSkeleton } from "../components/product/ProductSkeleton";
 
 export function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [allCatalog, setAllCatalog] = useState<Roupa[]>([]);
-  const [searchResults, setSearchResults] = useState<Roupa[] | null>(null);
+  const [allCatalog, setAllCatalog] = useState<CatalogItem[]>([]);
+  const [searchResults, setSearchResults] = useState<CatalogItem[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const rawTipo = searchParams.get("tipo") ?? "";
+  const selectedType: ProductEntityType | "" = isValidEntityType(rawTipo)
+    ? rawTipo
+    : "";
   const selectedCategory = searchParams.get("categoria") ?? "";
   const selectedSize = searchParams.get("tamanho") ?? "";
   const selectedColor = searchParams.get("cor") ?? "";
@@ -25,7 +34,7 @@ export function CatalogPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await listRoupas();
+      const data = await listAllCatalog();
       setAllCatalog(data);
     } catch (err) {
       setError(
@@ -42,7 +51,6 @@ export function CatalogPage() {
     void fetchAll();
   }, [fetchAll]);
 
-  // Quando há busca por texto (?q=), consulta também o endpoint /roupas/busca da API
   useEffect(() => {
     const trimmed = searchQuery.trim();
     if (!trimmed) {
@@ -51,12 +59,11 @@ export function CatalogPage() {
     }
 
     let cancelled = false;
-    searchRoupas({ nome: trimmed })
+    searchAllCatalog({ nome: trimmed })
       .then((data) => {
         if (!cancelled) setSearchResults(data);
       })
       .catch(() => {
-        // Fallback para filtragem local sobre os itens já carregados
         if (!cancelled) setSearchResults(null);
       });
 
@@ -65,13 +72,18 @@ export function CatalogPage() {
     };
   }, [searchQuery]);
 
+  const scopedCatalog = useMemo(() => {
+    if (!selectedType) return allCatalog;
+    return allCatalog.filter((item) => item.entityType === selectedType);
+  }, [allCatalog, selectedType]);
+
   // Opções dinâmicas de filtro populadas pelos dados reais da API
   const filterOptions = useMemo(() => {
     const categories = new Set<string>();
     const sizes = new Set<string>();
     const colors = new Set<string>();
 
-    for (const item of allCatalog) {
+    for (const item of scopedCatalog) {
       if (item.category.trim()) categories.add(item.category.trim());
       if (item.size.trim()) sizes.add(item.size.trim().toUpperCase());
       if (item.color.trim()) colors.add(item.color.trim());
@@ -84,7 +96,7 @@ export function CatalogPage() {
       sizes: sortSizes(Array.from(sizes)),
       colors: Array.from(colors).sort((a, b) => a.localeCompare(b, "pt-BR")),
     };
-  }, [allCatalog]);
+  }, [scopedCatalog]);
 
   const filteredProducts = useMemo(() => {
     const base = searchQuery.trim()
@@ -99,6 +111,7 @@ export function CatalogPage() {
     const targetColor = normalizeText(selectedColor);
 
     const filtered = base.filter((item) => {
+      if (selectedType && item.entityType !== selectedType) return false;
       if (targetCategory && normalizeText(item.category) !== targetCategory) {
         return false;
       }
@@ -125,6 +138,7 @@ export function CatalogPage() {
     allCatalog,
     searchResults,
     searchQuery,
+    selectedType,
     selectedCategory,
     selectedSize,
     selectedColor,
@@ -138,6 +152,10 @@ export function CatalogPage() {
     } else {
       next.delete(key);
     }
+    if (key === "tipo") {
+      next.delete("categoria");
+      next.delete("tamanho");
+    }
     setSearchParams(next, { replace: true });
   };
 
@@ -147,9 +165,11 @@ export function CatalogPage() {
 
   const headingTitle = selectedCategory
     ? selectedCategory
-    : searchQuery
-      ? "Resultados da Busca"
-      : "Coleção";
+    : selectedType
+      ? ENTITY_LABELS[selectedType]
+      : searchQuery
+        ? "Resultados da Busca"
+        : "Coleção";
 
   return (
     <div className="revest-fade-in mx-auto max-w-[1440px] px-5 pt-10 md:px-10 md:pt-14">
@@ -166,12 +186,14 @@ export function CatalogPage() {
         categories={filterOptions.categories}
         sizes={filterOptions.sizes}
         colors={filterOptions.colors}
+        selectedType={selectedType}
         selectedCategory={selectedCategory}
         selectedSize={selectedSize}
         selectedColor={selectedColor}
         sortBy={sortBy}
         searchQuery={searchQuery}
         totalCount={filteredProducts.length}
+        onTypeChange={(v) => updateParam("tipo", v)}
         onCategoryChange={(v) => updateParam("categoria", v)}
         onSizeChange={(v) => updateParam("tamanho", v)}
         onColorChange={(v) => updateParam("cor", v)}

@@ -16,7 +16,7 @@ export function ProductGrid({ products, allProducts }: ProductGridProps) {
         const { secondaryCover } = groupProductVariants(reference, product);
         return (
           <ProductCard
-            key={product.id}
+            key={`${product.entityType ?? "roupas"}-${product.id}`}
             product={product}
             secondaryImage={secondaryCover}
           />

@@ -3,36 +3,39 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CatalogPage } from "../pages/CatalogPage";
-import * as roupasService from "../services/roupasService";
-import type { Roupa } from "../types";
+import * as catalogService from "../services/catalogService";
+import type { CatalogItem } from "../types";
 
-const mockProducts: Roupa[] = [
+const mockProducts: CatalogItem[] = [
   {
     id: "1",
+    entityType: "roupas",
     name: "Sobretudo de Lã Double-Face",
     category: "Alfaiataria",
     size: "M",
     color: "Areia",
     price: 3890,
-    cover: "/images/placeholder-garment.jpg",
+    cover: "/images/prod-roupa-alfaiataria.jpg",
   },
   {
     id: "2",
-    name: "Calça de Alfaiataria em Linho",
-    category: "Essenciais",
-    size: "P",
-    color: "Off-White",
-    price: 1250,
-    cover: "/images/placeholder-garment.jpg",
+    entityType: "calcados",
+    name: "Mocassim em Couro Italiano Café",
+    category: "Mocassins",
+    size: "37",
+    color: "Marrom Café",
+    price: 1690,
+    cover: "/images/prod-calcado-mocassim.jpg",
   },
   {
     id: "3",
-    name: "Suéter de Cashmere",
-    category: "Malharia",
+    entityType: "bolsas",
+    name: "Tote Arquitetônica em Couro",
+    category: "Totes",
     size: "G",
-    color: "Café",
-    price: 2400,
-    cover: "/images/placeholder-garment.jpg",
+    color: "Bege Areia",
+    price: 3290,
+    cover: "/images/prod-bolsa-tote.jpg",
   },
 ];
 
@@ -41,8 +44,8 @@ describe("CatalogPage", () => {
     vi.restoreAllMocks();
   });
 
-  it("renderiza peças reais da API e filtra/ordena corretamente", async () => {
-    vi.spyOn(roupasService, "listRoupas").mockResolvedValue(mockProducts);
+  it("renderiza roupas, calçados e bolsas da API e filtra/ordena corretamente", async () => {
+    vi.spyOn(catalogService, "listAllCatalog").mockResolvedValue(mockProducts);
     const user = userEvent.setup();
 
     render(
@@ -54,13 +57,17 @@ describe("CatalogPage", () => {
     expect(
       await screen.findByText("Sobretudo de Lã Double-Face")
     ).toBeInTheDocument();
-    expect(screen.getByText("Calça de Alfaiataria em Linho")).toBeInTheDocument();
-    expect(screen.getByText("Suéter de Cashmere")).toBeInTheDocument();
+    expect(
+      screen.getByText("Mocassim em Couro Italiano Café")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Tote Arquitetônica em Couro")
+    ).toBeInTheDocument();
 
-    // Filtra por categoria Malharia
+    // Filtra por linha Bolsas
     await user.selectOptions(
-      screen.getByLabelText("Filtrar por categoria"),
-      "Malharia"
+      screen.getByLabelText("Filtrar por linha"),
+      "bolsas"
     );
 
     await waitFor(() => {
@@ -68,7 +75,9 @@ describe("CatalogPage", () => {
         screen.queryByText("Sobretudo de Lã Double-Face")
       ).not.toBeInTheDocument();
     });
-    expect(screen.getByText("Suéter de Cashmere")).toBeInTheDocument();
+    expect(
+      screen.getByText("Tote Arquitetônica em Couro")
+    ).toBeInTheDocument();
 
     // Limpa filtros e ordena por menor preço
     await user.click(screen.getByRole("button", { name: /limpar/i }));
@@ -79,14 +88,14 @@ describe("CatalogPage", () => {
 
     const titles = screen.getAllByRole("heading", { level: 3 });
     expect(titles.map((el) => el.textContent)).toEqual([
-      "Calça de Alfaiataria em Linho",
-      "Suéter de Cashmere",
+      "Mocassim em Couro Italiano Café",
+      "Tote Arquitetônica em Couro",
       "Sobretudo de Lã Double-Face",
     ]);
   });
 
   it("exibe estado vazio editorial quando a API retorna lista vazia", async () => {
-    vi.spyOn(roupasService, "listRoupas").mockResolvedValue([]);
+    vi.spyOn(catalogService, "listAllCatalog").mockResolvedValue([]);
 
     render(
       <MemoryRouter initialEntries={["/colecao"]}>
@@ -101,7 +110,7 @@ describe("CatalogPage", () => {
 
   it("exibe erro e permite tentar novamente quando a API falha", async () => {
     const spy = vi
-      .spyOn(roupasService, "listRoupas")
+      .spyOn(catalogService, "listAllCatalog")
       .mockRejectedValueOnce(new Error("Falha de rede."))
       .mockResolvedValueOnce(mockProducts);
     const user = userEvent.setup();

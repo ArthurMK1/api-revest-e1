@@ -19,7 +19,9 @@ export function ProductCard({ product, secondaryImage }: ProductCardProps) {
 
   return (
     <Link
-      to={`/produto/${encodeURIComponent(product.id)}`}
+      to={`/produto/${product.entityType ?? "roupas"}/${encodeURIComponent(
+        product.id
+      )}`}
       className="group block focus-visible:outline-1 focus-visible:outline-[#4A3B32]"
     >
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#D8CFC2]/25">

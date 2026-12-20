@@ -19,11 +19,12 @@ import { criarRoupaValidator, atualizarRoupaValidator } from '../validators/roup
 const router = Router();
 
 
-//INJEÇÃO DE DEPENDÊNCIA: INSTACIA O REPOSITÓRIO E INJETA NO CONTROLLER
-const roupaRepository:IRoupaRepository =
-    process.env.DB_TYPE === "postgres"
-    ? new PostgresRoupaRepository()
-    : new MongoRoupaRepository;
+//INJEÇÃO DE DEPENDÊNCIA: INSTANCIA O REPOSITÓRIO POSTGRES POR PADRÃO (CASE-INSENSITIVE)
+const dbType = (process.env.DB_TYPE || "postgres").toLowerCase();
+const roupaRepository: IRoupaRepository =
+    dbType === "mongo"
+    ? new MongoRoupaRepository()
+    : new PostgresRoupaRepository();
 
 const roupaController = new RoupaController(roupaRepository);
 

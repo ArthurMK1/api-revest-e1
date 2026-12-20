@@ -1,16 +1,18 @@
 import { ChevronDown, X } from "lucide-react";
-import type { SortOption } from "../../types";
+import type { ProductEntityType, SortOption } from "../../types";
 
 interface FilterBarProps {
   categories: string[];
   sizes: string[];
   colors: string[];
+  selectedType?: ProductEntityType | "";
   selectedCategory: string;
   selectedSize: string;
   selectedColor: string;
   sortBy: SortOption;
   searchQuery: string;
   totalCount: number;
+  onTypeChange?: (value: ProductEntityType | "") => void;
   onCategoryChange: (value: string) => void;
   onSizeChange: (value: string) => void;
   onColorChange: (value: string) => void;
@@ -65,12 +67,14 @@ export function FilterBar({
   categories,
   sizes,
   colors,
+  selectedType = "",
   selectedCategory,
   selectedSize,
   selectedColor,
   sortBy,
   searchQuery,
   totalCount,
+  onTypeChange,
   onCategoryChange,
   onSizeChange,
   onColorChange,
@@ -78,7 +82,7 @@ export function FilterBar({
   onClearAll,
 }: FilterBarProps) {
   const hasFilters = Boolean(
-    selectedCategory || selectedSize || selectedColor || searchQuery
+    selectedType || selectedCategory || selectedSize || selectedColor || searchQuery
   );
 
   return (
@@ -89,6 +93,23 @@ export function FilterBar({
           <span className="text-[11px] uppercase tracking-[0.12em] text-[#8C867E]">
             Filtrar por
           </span>
+
+          {onTypeChange && (
+            <MinimalSelect
+              id="filter-type"
+              label="Filtrar por linha"
+              value={selectedType}
+              placeholder="Linha"
+              options={[
+                { value: "roupas", label: "Roupas" },
+                { value: "calcados", label: "Calçados" },
+                { value: "bolsas", label: "Bolsas" },
+              ]}
+              onChange={(value) =>
+                onTypeChange(value as ProductEntityType | "")
+              }
+            />
+          )}
 
           <MinimalSelect
             id="filter-category"

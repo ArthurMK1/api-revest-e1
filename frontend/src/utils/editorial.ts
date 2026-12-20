@@ -1,10 +1,11 @@
-import type { Roupa } from "../types";
+import type { ProductEntityType, Roupa } from "../types";
 import { normalizeText, PLACEHOLDER_GARMENT_IMAGE } from "./format";
 
 export interface EditorialSpecs {
   composition: string[];
   measurements: string[];
   care: string[];
+  measurementsLabel: string;
 }
 
 export interface ProductVariantGroup {
@@ -14,7 +15,32 @@ export interface ProductVariantGroup {
   secondaryCover: string | null;
 }
 
-const SIZE_ORDER = ["PP", "XS", "P", "S", "M", "G", "L", "GG", "XL", "34", "36", "38", "40", "42", "44", "46", "U"];
+const SIZE_ORDER = [
+  "MINI",
+  "PP",
+  "XS",
+  "P",
+  "S",
+  "M",
+  "G",
+  "L",
+  "GG",
+  "XL",
+  "34",
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+  "41",
+  "42",
+  "43",
+  "44",
+  "45",
+  "46",
+  "U",
+];
 
 export function sortSizes(sizes: string[]): string[] {
   return [...sizes].sort((a, b) => {
@@ -33,7 +59,9 @@ export function groupProductVariants(
 ): ProductVariantGroup {
   const targetName = normalizeText(current.name);
   const siblings = allProducts.filter(
-    (item) => normalizeText(item.name) === targetName
+    (item) =>
+      normalizeText(item.name) === targetName &&
+      (item.entityType ?? "roupas") === (current.entityType ?? "roupas")
   );
   const variants = siblings.length > 0 ? siblings : [current];
 
@@ -66,12 +94,61 @@ export function groupProductVariants(
 export function getEditorialSpecs(
   category: string,
   color: string,
-  size: string
+  size: string,
+  entityType: ProductEntityType = "roupas"
 ): EditorialSpecs {
+  if (entityType === "calcados") {
+    return {
+      measurementsLabel: "Numeração e Caimento",
+      composition: [
+        "Cabedal em couro bovino integral ou camurça italiana de toque macio.",
+        "Forro interno respirável em couro natural sem tingimento químico excessivo.",
+        `Solado estruturado em couro com salto arquitetônico fosco na cor ${color}.`,
+      ],
+      measurements: [
+        `Forma fiel à numeração brasileira — referência ${size}.`,
+        "Bico desenhado para acomodar o pé com estabilidade ao longo do dia.",
+        "Entre duas numerações, recomendamos optar pelo número maior.",
+      ],
+      care: [
+        "Limpar suavemente com pano seco ou escova macia após o uso.",
+        "Hidratar periodicamente com creme neutro próprio para couros naturais.",
+        "Armazenar com fôrmas de madeira e em sacos individuais de algodão cru.",
+      ],
+    };
+  }
+
+  if (entityType === "bolsas") {
+    return {
+      measurementsLabel: "Dimensões e Estrutura",
+      composition: [
+        "Couro de flor integral liso ou camurça selecionada com curtimento vegetal.",
+        "Interior forrado em algodão sarjado ou suede suave na paleta da casa.",
+        `Ferragens discretas sem logotipos aparentes em tonalidade ${color}.`,
+      ],
+      measurements: [
+        `Proporção arquitetônica — formato ${size}.`,
+        "Estrutura leve e organizada com bolso interno minimalista.",
+        "Alça calibrada para uso confortável no ombro ou na mão.",
+      ],
+      care: [
+        "Evitar exposição prolongada à chuva direta e superfícies abrasivas.",
+        "Guardar preenchida com papel de seda neutro dentro da dust bag Revest.",
+        "Limpar apenas com flanela seca e macia; não utilizar solventes.",
+      ],
+    };
+  }
+
   const normalized = normalizeText(category);
 
-  if (normalized.includes("alfaiataria") || normalized.includes("blazer") || normalized.includes("sobretudo") || normalized.includes("casaco")) {
+  if (
+    normalized.includes("alfaiataria") ||
+    normalized.includes("blazer") ||
+    normalized.includes("sobretudo") ||
+    normalized.includes("casaco")
+  ) {
     return {
+      measurementsLabel: "Medidas e Caimento",
       composition: [
         "100% Lã virgem penteada de gramatura média com caimento arquitetônico.",
         "Forro interno respirável em cupro acetinado na tonalidade da peça.",
@@ -90,8 +167,14 @@ export function getEditorialSpecs(
     };
   }
 
-  if (normalized.includes("malharia") || normalized.includes("tricot") || normalized.includes("sueter") || normalized.includes("cashmere")) {
+  if (
+    normalized.includes("malharia") ||
+    normalized.includes("tricot") ||
+    normalized.includes("sueter") ||
+    normalized.includes("cashmere")
+  ) {
     return {
+      measurementsLabel: "Medidas e Caimento",
       composition: [
         "Fio nobre de toque macio em blend de cashmere e lã merino extrafina.",
         "Trama densa e silenciosa que preserva a estrutura ao longo das estações.",
@@ -110,8 +193,14 @@ export function getEditorialSpecs(
     };
   }
 
-  if (normalized.includes("calca") || normalized.includes("vestido") || normalized.includes("camisa") || normalized.includes("essencia")) {
+  if (
+    normalized.includes("calca") ||
+    normalized.includes("vestido") ||
+    normalized.includes("camisa") ||
+    normalized.includes("essencia")
+  ) {
     return {
+      measurementsLabel: "Medidas e Caimento",
       composition: [
         "Linho puro europeu ou seda fosca de alta densidade com toque seco e fresco.",
         "Costuras francesas internas que garantem durabilidade e acabamento limpo.",
@@ -131,6 +220,7 @@ export function getEditorialSpecs(
   }
 
   return {
+    measurementsLabel: "Medidas e Caimento",
     composition: [
       "Fibras naturais selecionadas com foco em conforto, longevidade e caimento limpo.",
       "Acabamentos internos discretos em padrão de ateliê.",

@@ -30,26 +30,26 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  to="/colecao?categoria=Alfaiataria"
+                  to="/colecao?tipo=roupas"
                   className="hover:text-[#1C1B1A]"
                 >
-                  Alfaiataria
+                  Roupas
                 </Link>
               </li>
               <li>
                 <Link
-                  to="/colecao?categoria=Malharia"
+                  to="/colecao?tipo=calcados"
                   className="hover:text-[#1C1B1A]"
                 >
-                  Malharia
+                  Calçados
                 </Link>
               </li>
               <li>
                 <Link
-                  to="/colecao?categoria=Essenciais"
+                  to="/colecao?tipo=bolsas"
                   className="hover:text-[#1C1B1A]"
                 >
-                  Essenciais
+                  Bolsas
                 </Link>
               </li>
             </ul>

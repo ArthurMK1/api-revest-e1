@@ -1,3 +1,5 @@
+export type ProductEntityType = "roupas" | "calcados" | "bolsas";
+
 export interface Roupa {
   id: string;
   name: string;
@@ -6,6 +8,11 @@ export interface Roupa {
   color: string;
   price: number;
   cover: string;
+  entityType?: ProductEntityType;
+}
+
+export interface CatalogItem extends Roupa {
+  entityType: ProductEntityType;
 }
 
 export interface RoupaPayload {
@@ -43,6 +50,7 @@ export interface AuthSession {
 
 export interface CartItem {
   productId: string;
+  entityType?: ProductEntityType;
   name: string;
   category: string;
   color: string;

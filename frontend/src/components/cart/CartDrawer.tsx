@@ -116,7 +116,9 @@ export function CartDrawer() {
                   className="flex gap-4 py-5 first:pt-0"
                 >
                   <Link
-                    to={`/produto/${encodeURIComponent(item.productId)}`}
+                    to={`/produto/${item.entityType ?? "roupas"}/${encodeURIComponent(
+                      item.productId
+                    )}`}
                     onClick={closeDrawer}
                     className="h-28 w-21 shrink-0 overflow-hidden bg-[#D8CFC2]/30"
                   >
@@ -134,7 +136,9 @@ export function CartDrawer() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <Link
-                          to={`/produto/${encodeURIComponent(item.productId)}`}
+                          to={`/produto/${item.entityType ?? "roupas"}/${encodeURIComponent(
+                            item.productId
+                          )}`}
                           onClick={closeDrawer}
                           className="text-xs font-normal tracking-[0.02em] text-[#1C1B1A] hover:text-[#4A3B32]"
                         >

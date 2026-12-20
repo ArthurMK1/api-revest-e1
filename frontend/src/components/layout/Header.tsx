@@ -6,24 +6,12 @@ import { useAuth } from "../../context/AuthContext";
 import { normalizeText } from "../../utils/format";
 
 export const HEADER_NAV_ITEMS = [
-  { label: "NOVIDADES", to: "/colecao", matchCategory: null },
-  { label: "COLEÇÕES", to: "/colecao?ver=todos", matchCategory: null },
-  {
-    label: "ALFAIATARIA",
-    to: "/colecao?categoria=Alfaiataria",
-    matchCategory: "alfaiataria",
-  },
-  {
-    label: "MALHARIA",
-    to: "/colecao?categoria=Malharia",
-    matchCategory: "malharia",
-  },
-  {
-    label: "ESSENCIAIS",
-    to: "/colecao?categoria=Essenciais",
-    matchCategory: "essenciais",
-  },
-  { label: "SOBRE", to: "/sobre", matchCategory: null },
+  { label: "NOVIDADES", to: "/colecao", matchTipo: null },
+  { label: "COLEÇÕES", to: "/colecao?ver=todos", matchTipo: null },
+  { label: "ROUPAS", to: "/colecao?tipo=roupas", matchTipo: "roupas" },
+  { label: "CALÇADOS", to: "/colecao?tipo=calcados", matchTipo: "calcados" },
+  { label: "BOLSAS", to: "/colecao?tipo=bolsas", matchTipo: "bolsas" },
+  { label: "SOBRE", to: "/sobre", matchTipo: null },
 ] as const;
 
 interface HeaderProps {
@@ -36,26 +24,26 @@ export function Header({ onOpenMenu, onOpenSearch }: HeaderProps) {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   const params = new URLSearchParams(location.search);
-  const currentCat = normalizeText(params.get("categoria") ?? "");
+  const currentTipo = normalizeText(params.get("tipo") ?? "");
 
   const isNavActive = (item: (typeof HEADER_NAV_ITEMS)[number]): boolean => {
     if (item.label === "SOBRE") return location.pathname === "/sobre";
-    if (item.matchCategory) {
+    if (item.matchTipo) {
       return (
-        location.pathname === "/colecao" && currentCat === item.matchCategory
+        location.pathname === "/colecao" && currentTipo === item.matchTipo
       );
     }
     if (item.label === "COLEÇÕES") {
       return (
         location.pathname === "/colecao" &&
-        !currentCat &&
+        !currentTipo &&
         params.get("ver") === "todos"
       );
     }
     if (item.label === "NOVIDADES") {
       return (
         location.pathname === "/colecao" &&
-        !currentCat &&
+        !currentTipo &&
         params.get("ver") !== "todos"
       );
     }
