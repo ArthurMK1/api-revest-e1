@@ -9,7 +9,7 @@ import { PostgresRoupaRepository } from '../repositories/PostgresRoupaRepository
 
 //IMPORTA O MIDDLEWARE (VALIDAÇÃO DE DADOS)
 import { validarDados } from '../middlewares/dataValidator.js';
-import { authMiddleware } from '../middlewares/authMiddleware.js';
+import { authMiddleware, optionalAuthMiddleware } from '../middlewares/authMiddleware.js';
 
 //IMPORTA OS SCHEMAS DO ZOD (VALIDADOR)
 import { criarRoupaValidator, atualizarRoupaValidator } from '../validators/roupaValidator.js';
@@ -19,23 +19,24 @@ import { criarRoupaValidator, atualizarRoupaValidator } from '../validators/roup
 const router = Router();
 
 
-//INJEÇÃO DE DEPENDÊNCIA: INSTACIA O REPOSITÓRIO E INJETA NO CONTROLLER
-const roupaRepository:IRoupaRepository =
-    process.env.DB_TYPE === "postgres"
-    ? new PostgresRoupaRepository()
-    : new MongoRoupaRepository;
+//INJEÇÃO DE DEPENDÊNCIA: INSTANCIA O REPOSITÓRIO POSTGRES POR PADRÃO (CASE-INSENSITIVE)
+const dbType = (process.env.DB_TYPE || "postgres").toLowerCase();
+const roupaRepository: IRoupaRepository =
+    dbType === "mongo"
+    ? new MongoRoupaRepository()
+    : new PostgresRoupaRepository();
 
 const roupaController = new RoupaController(roupaRepository);
 
 
 //CRIAÇÃO DE ROTAS DA ENTIDADE ROUPA
 
-//1° - ROTAS FIXAS E DE BUSCA
-router.get("/roupas", (req, res) => roupaController.listar(req, res));
-router.get("/roupas/busca", (req, res) => roupaController.buscarPorFiltro(req, res));
+//1° - ROTAS FIXAS E DE BUSCA (autenticação opcional para leitura RLS quando logado)
+router.get("/roupas", optionalAuthMiddleware, (req, res) => roupaController.listar(req, res));
+router.get("/roupas/busca", optionalAuthMiddleware, (req, res) => roupaController.buscarPorFiltro(req, res));
 
-//2° - ROTAS DE BUSCA COM PARÃMETRO DINÂMICO
-router.get("/roupas/:id", (req, res) => roupaController.buscarPorId(req, res));
+//2° - ROTAS DE BUSCA COM PARÂMETRO DINÂMICO
+router.get("/roupas/:id", optionalAuthMiddleware, (req, res) => roupaController.buscarPorId(req as any, res));
 
 //3° - ROTAS DE ESCRITA E REMOÇÃO (ESTÁTICAS E DINÂMICAS)
 router.post("/roupas",authMiddleware, validarDados(criarRoupaValidator), (req, res) => roupaController.cadastrar(req, res));

@@ -25,6 +25,32 @@ model Roupa {
   user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+model Calcado {
+  id              String          @id @default(uuid())
+  name            String
+  category        String
+  size            String
+  color           String
+  price           Decimal
+  cover           String          @default("https://placehold.co/300x450?text=No+Cover")
+
+  userId          String          @default(dbgenerated("NULLIF(current_setting('app.current_user_id',true),'')"))
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Bolsa {
+  id              String          @id @default(uuid())
+  name            String
+  category        String
+  size            String
+  color           String
+  price           Decimal
+  cover           String          @default("https://placehold.co/300x450?text=No+Cover")
+
+  userId          String          @default(dbgenerated("NULLIF(current_setting('app.current_user_id',true),'')"))
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 model User {
   id          String    @id @default(uuid())
   name        String
@@ -32,6 +58,8 @@ model User {
   password    String
   createAt    DateTime  @default(now())
   roupas      Roupa[]
+  calcados    Calcado[]
+  bolsas      Bolsa[]
 
   @@map("users")
 }

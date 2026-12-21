@@ -1,0 +1,206 @@
+:root {
+  --color-bg: #f5f2ec;
+  --color-plate: #ece7de;
+  --color-ink: #1c1b1a;
+  --color-ink-secondary: #5e5851;
+  --color-sand: #d8cfc2;
+  --color-muted: #8c867e;
+  --color-espresso: #4a3b32;
+  --color-hairline: rgba(28, 27, 26, 0.12);
+
+  --font-editorial: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    caret-color: var(--color-espresso);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--color-espresso);
+    color: var(--color-bg);
+  }
+
+  /* Custom scrollbars discretas */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-sand);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-muted);
+  }
+
+  /* Rigor geométrico Quiet Luxury: cantos retos e zero sombras pesadas */
+  button,
+  input,
+  select,
+  textarea,
+  a {
+    border-radius: 0px;
+    box-shadow: none;
+  }
+
+  input,
+  select,
+  textarea {
+    font-family: var(--font-sans);
+    font-weight: 300;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-espresso);
+    outline-offset: 2px;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.editorial-heading {
+  font-family: var(--font-editorial);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-wrap: balance;
+}
+
+.editorial-display {
+  font-family: var(--font-editorial);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.editorial-hairline {
+  border-color: var(--color-hairline);
+}
+
+.editorial-link {
+  position: relative;
+  transition: color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-link:hover::after,
+.editorial-link[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+.card-title-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0% 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .card-title-underline {
+  background-size: 100% 1px;
+}
+
+@keyframes skeletonPulse {
+  0%,
+  100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+.revest-skeleton {
+  background-color: var(--color-sand);
+  animation: skeletonPulse 1.9s ease-in-out infinite;
+}
+
+@keyframes revestFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.revest-fade-in {
+  animation: revestFadeIn 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes revestSlideRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.revest-slide-right {
+  animation: revestSlideRight 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes revestSlideLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.revest-slide-left {
+  animation: revestSlideLeft 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes revestSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.revest-slide-down {
+  animation: revestSlideDown 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

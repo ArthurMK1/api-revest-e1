@@ -50,33 +50,31 @@ class RoupaController{
             const { nome, categoria, cor, tamanho, preco } = req.query;
 
             //Criar um objeto vazio para receber apenas os filtros preenchidos
-            const filtro: Record<string, any> = {};
-            
-            if(nome){
-                //$regex: busca parcial (ex: "Vestido", encontra "Vestido Aurora Escarlate")
-                filtro.name = {$regex: String(nome), $options: "i"}
+            const filtro: FiltroRoupaDTO = {};
+
+            if (nome) {
+                filtro.nome = String(nome);
             }
 
-            if(categoria) {
-                filtro.category = String(categoria);
+            if (categoria) {
+                filtro.categoria = String(categoria);
             }
 
-            if(cor){
-                filtro.color = String(cor)
-            }
-            
-            if(tamanho){
-                filtro.size = String(tamanho)
+            if (cor) {
+                filtro.cor = String(cor);
             }
 
-            if(preco){
-                filtro.price = Number(preco)
+            if (tamanho) {
+                filtro.tamanho = String(tamanho);
             }
 
+            if (preco) {
+                filtro.preco = String(preco);
+            }
 
-            const roupasFiltradas = this.roupaRepository.buscarPorFiltro(filtro)
+            const roupasFiltradas = await this.roupaRepository.buscarPorFiltro(filtro);
 
-            res.status(200).json(roupasFiltradas)
+            res.status(200).json(roupasFiltradas);
 
         }catch (error){
             res.status(500).json({mensagem: "Erro ao filtrar roupas."})

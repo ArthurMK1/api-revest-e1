@@ -1,7 +1,10 @@
+import "dotenv/config";
 import express from "express";
 import type { Request, Response } from "express";
 import Roupa from "./models/Roupa.js"
 import roupaRouter from "./routes/roupaRoutes.js"
+import calcadoRouter from "./routes/calcadoRoutes.js"
+import bolsaRouter from "./routes/bolsaRoutes.js"
 import { swaggerDocument } from "./docs/swagger.js";
 import swaggerUi from "swagger-ui-express";
 import authRoutes from "./routes/authRoutes.js";
@@ -12,11 +15,21 @@ import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js";
 const app = express();
 
 //PROTEÇÃO DO CABEÇALHO HTTP NA CAMADA DE ENTRADA
-app.use(helmet());
+app.use(
+    helmet({
+        crossOriginResourcePolicy: { policy: "cross-origin" },
+    })
+);
 
-//CORS: LIBERAÇÃO CONTROLADA DE CONSUMO EXTERNO
-const allowedOrigins = process.env.CORS_ORIGIN
-    ? process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim()): "*"
+//CORS: LIBERAÇÃO CONTROLADA DE CONSUMO EXTERNO (suporta "*" como string ou lista separada por vírgula)
+const rawCorsOrigin = process.env.CORS_ORIGIN?.trim();
+const allowedOrigins =
+    !rawCorsOrigin || rawCorsOrigin === "*"
+        ? "*"
+        : rawCorsOrigin
+              .split(",")
+              .map((origin) => origin.trim())
+              .filter(Boolean);
 
 app.use(
     cors({
@@ -40,8 +53,10 @@ app.get("/", (req: Request, res: Response) =>{
     res.status(200).send("REVEST");
 });
 
-//REGISTRAR AS ROTAS DE 'ROUPAS' NA APLICAÇÃO
+//REGISTRAR AS ROTAS DE 'ROUPAS', 'CALÇADOS' E 'BOLSAS' NA APLICAÇÃO
 app.use(roupaRouter);
+app.use(calcadoRouter);
+app.use(bolsaRouter);
 app.use(authRoutes);
 
 //REGISTRAR AS ROTAS DE ERROS
