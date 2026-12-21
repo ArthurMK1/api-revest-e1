@@ -8,7 +8,7 @@
     "dev": "tsx watch src/server.ts",
     "build": "npx prisma generate && tsc",
     "start": "npx prisma migrate deploy && node dist/server.js",
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts",
     "build:web": "vite build",
     "client": "node bin/client.mjs"
   },
