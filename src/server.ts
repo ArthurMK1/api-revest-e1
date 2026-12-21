@@ -15,7 +15,7 @@ async function InitializeServer() {
         }else{
         const conexao = await connectInDatabase();
 
-        console.log("Conexão com o MongoDB realizada com sucesso!");
+        console.log("Conexão com o MongoDB realizada com sucesso!!");
 
         conexao.on("error", (erro) => {
             console.error("Erro ao conectar com o MongoDB:", erro);
