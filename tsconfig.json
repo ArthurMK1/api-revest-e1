@@ -45,6 +45,7 @@
     "moduleDetection": "force",
     "skipLibCheck": true // [MUDANÇA 2] Removida a vírgula extra após a última propriedade
   }, // [MUDANÇA 3] Fechamento correto do compilerOptions (com vírgula para separar do "include")
-  "include": ["src/**/*"] // [MUDANÇA 4] Movido para o final, no mesmo nível de "compilerOptions", e removida a chave "}" sobrando
+  "include": ["src/**/*"], // [MUDANÇA 4] Movido para o final, no mesmo nível de "compilerOptions", e removida a chave "}" sobrando
+  "exclude": ["src/frontend"]
 }
 
