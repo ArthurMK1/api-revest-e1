@@ -10,6 +10,8 @@ import swaggerUi from "swagger-ui-express";
 import authRoutes from "./routes/authRoutes.js";
 import cors from "cors";
 import helmet from "helmet";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js";
 
 const app = express();
@@ -48,16 +50,23 @@ app.set("json spaces", 2);
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument))
 
 
-//ROTA BASE - GET GERAL
-app.get("/", (req: Request, res: Response) =>{
-    res.status(200).send("REVEST");
-});
-
 //REGISTRAR AS ROTAS DE 'ROUPAS', 'CALÇADOS' E 'BOLSAS' NA APLICAÇÃO
 app.use(roupaRouter);
 app.use(calcadoRouter);
 app.use(bolsaRouter);
 app.use(authRoutes);
+
+//SERVIR O FRONTEND GERADO PELO VITE (frontend/dist)
+const frontendDistPath = resolve(dirname(fileURLToPath(import.meta.url)), "../frontend/dist");
+app.use(express.static(frontendDistPath));
+
+//ROTAS DO REACT ROUTER: permite abrir/atualizar páginas internas diretamente
+app.get(
+    ["/colecao", "/sobre", "/conta", "/checkout", "/produto/:id", "/produto/:tipo/:id"],
+    (_req: Request, res: Response) => {
+        res.sendFile(resolve(frontendDistPath, "index.html"));
+    }
+);
 
 //REGISTRAR AS ROTAS DE ERROS
 app.use(notFoundHandler);

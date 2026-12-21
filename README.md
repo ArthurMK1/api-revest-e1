@@ -121,3 +121,30 @@ As requisições de criação e atualização passam pelo middleware `dataValida
 ## 📄 Licença
 
 Este projeto está sob a licença MIT. Sinta-se à vontade para utilizá-lo e modificá-lo conforme necessário.
+
+## ☁️ Deploy no Render (um único serviço)
+
+O frontend React/Vite e a API Express podem ser publicados no mesmo **Web Service**. O Express serve os arquivos compilados do frontend, enquanto as rotas da API continuam disponíveis no mesmo domínio.
+
+### Configuração do serviço
+
+No Render, crie um **Web Service** conectado a este repositório e configure:
+
+- **Root Directory:** deixe vazio (raiz do repositório).
+- **Build Command:** `npm install && npm run build:frontend && npm run build`
+- **Start Command:** `npm start`
+
+O script `build:frontend` instala as dependências da pasta `frontend` e executa o build do Vite. O resultado fica em `frontend/dist`; o Express entrega esses arquivos.
+
+### Variáveis de ambiente
+
+Cadastre no painel do Render as mesmas variáveis usadas pelo backend, especialmente:
+
+- `DB_TYPE=postgres`
+- `POSTGRES_URL` com a URL de conexão do PostgreSQL
+- `JWT_SECRET` com uma chave secreta forte
+
+O Render define a variável `PORT` automaticamente. Não envie arquivos `.env` ao GitHub. Para este deploy no mesmo domínio, o frontend usa a própria origem para chamar a API em produção; em desenvolvimento, continua usando `http://localhost:3000`.
+
+> Observação: o serviço gratuito do Render pode suspender o backend após um período sem acessos. A primeira requisição depois da suspensão pode demorar para responder.
+
