@@ -18,7 +18,7 @@ const ROUPAS_SEED: SeedItem[] = [
     size: "M",
     color: "Bege Areia",
     price: 3890,
-    cover: "/images/prod-roupa-alfaiataria.jpg",
+    cover: "/images/products/sobretudo-bege.jpg",
   },
   {
     name: "Blazer Estruturado em Lã Virgem",
@@ -26,7 +26,7 @@ const ROUPAS_SEED: SeedItem[] = [
     size: "P",
     color: "Areia",
     price: 2490,
-    cover: "/images/prod-roupa-alfaiataria.jpg",
+    cover: "/images/products/blazer-alfaiataria.jpg",
   },
   {
     name: "Calça de Alfaiataria em Linho",
@@ -34,7 +34,7 @@ const ROUPAS_SEED: SeedItem[] = [
     size: "M",
     color: "Off-White",
     price: 1250,
-    cover: "/images/about-atelier.jpg",
+    cover: "/images/products/calca-linho.jpg",
   },
   {
     name: "Suéter de Cashmere Off-White",
@@ -42,7 +42,7 @@ const ROUPAS_SEED: SeedItem[] = [
     size: "M",
     color: "Off-White",
     price: 2400,
-    cover: "/images/prod-roupa-malharia.jpg",
+    cover: "/images/products/sueter-off-white.jpg",
   },
   {
     name: "Camisa de Seda Crua Minimalista",
@@ -50,7 +50,7 @@ const ROUPAS_SEED: SeedItem[] = [
     size: "P",
     color: "Creme",
     price: 1480,
-    cover: "/images/prod-roupa-malharia.jpg",
+    cover: "/images/products/camisa-seda.jpg",
   },
   {
     name: "Cardigan Tricot em Lã Merino",
@@ -58,7 +58,7 @@ const ROUPAS_SEED: SeedItem[] = [
     size: "G",
     color: "Marrom Café",
     price: 1890,
-    cover: "/images/prod-roupa-malharia.jpg",
+    cover: "/images/products/cardigan-tricot.jpg",
   },
 ];
 
@@ -69,7 +69,7 @@ const CALCADOS_SEED: SeedItem[] = [
     size: "37",
     color: "Marrom Café",
     price: 1690,
-    cover: "/images/prod-calcado-mocassim.jpg",
+    cover: "/images/products/mocassim-couro.jpg",
   },
   {
     name: "Mocassim em Couro Italiano Café",
@@ -85,7 +85,7 @@ const CALCADOS_SEED: SeedItem[] = [
     size: "36",
     color: "Bege Areia",
     price: 1290,
-    cover: "/images/prod-calcado-mocassim.jpg",
+    cover: "/images/products/sapatilha-bege.jpg",
   },
   {
     name: "Bota Cano Curto Arquitetônica",
@@ -93,7 +93,7 @@ const CALCADOS_SEED: SeedItem[] = [
     size: "38",
     color: "Preto Carvão",
     price: 2150,
-    cover: "/images/prod-calcado-mocassim.jpg",
+    cover: "/images/products/bota-preta.jpg",
   },
   {
     name: "Mule Minimalista em Camurça",
@@ -101,7 +101,7 @@ const CALCADOS_SEED: SeedItem[] = [
     size: "40",
     color: "Cinza Quente",
     price: 1380,
-    cover: "/images/prod-calcado-mocassim.jpg",
+    cover: "/images/products/mule-camurca.jpg",
   },
 ];
 
@@ -112,7 +112,7 @@ const BOLSAS_SEED: SeedItem[] = [
     size: "G",
     color: "Bege Areia",
     price: 3290,
-    cover: "/images/prod-bolsa-tote.jpg",
+    cover: "/images/products/bolsa-tote-couro.jpg",
   },
   {
     name: "Bolsa Tiracolo Minimalista",
@@ -120,7 +120,7 @@ const BOLSAS_SEED: SeedItem[] = [
     size: "M",
     color: "Marrom Café",
     price: 2480,
-    cover: "/images/prod-bolsa-tote.jpg",
+    cover: "/images/products/bolsa-tiracolo.jpg",
   },
   {
     name: "Clutch Estruturada em Couro",
@@ -128,7 +128,7 @@ const BOLSAS_SEED: SeedItem[] = [
     size: "P",
     color: "Preto Carvão",
     price: 1650,
-    cover: "/images/prod-bolsa-tote.jpg",
+    cover: "/images/products/clutch-preta.jpg",
   },
   {
     name: "Bucket Bag em Camurça Crua",
@@ -136,7 +136,7 @@ const BOLSAS_SEED: SeedItem[] = [
     size: "M",
     color: "Off-White",
     price: 2190,
-    cover: "/images/prod-bolsa-tote.jpg",
+    cover: "/images/products/bucket-bag.jpg",
   },
   {
     name: "Mini Tote em Couro Natural",
@@ -144,7 +144,7 @@ const BOLSAS_SEED: SeedItem[] = [
     size: "Mini",
     color: "Cinza Quente",
     price: 1980,
-    cover: "/images/prod-bolsa-tote.jpg",
+    cover: "/images/products/mini-tote.jpg",
   },
 ];
 
@@ -163,7 +163,7 @@ async function seed() {
     },
   });
 
-  // Insere Roupas respeitando a política RLS original da tabela "Roupa"
+  // Insere ou atualiza capas das roupas do Ateliê respeitando a política RLS original da tabela "Roupa"
   let roupasCriadas = 0;
   for (const item of ROUPAS_SEED) {
     const inserted = await basePrisma.$transaction(async (tx) => {
@@ -175,7 +175,13 @@ async function seed() {
           color: item.color,
         },
       });
-      if (existing) return false;
+      if (existing) {
+        await tx.roupa.update({
+          where: { id: existing.id },
+          data: { cover: item.cover },
+        });
+        return false;
+      }
       await tx.roupa.create({
         data: {
           ...item,
@@ -194,9 +200,15 @@ async function seed() {
         name: item.name,
         size: item.size,
         color: item.color,
+        userId: atelierUser.id,
       },
     });
-    if (!existing) {
+    if (existing) {
+      await basePrisma.calcado.update({
+        where: { id: existing.id },
+        data: { cover: item.cover },
+      });
+    } else {
       await basePrisma.calcado.create({
         data: {
           ...item,
@@ -214,9 +226,15 @@ async function seed() {
         name: item.name,
         size: item.size,
         color: item.color,
+        userId: atelierUser.id,
       },
     });
-    if (!existing) {
+    if (existing) {
+      await basePrisma.bolsa.update({
+        where: { id: existing.id },
+        data: { cover: item.cover },
+      });
+    } else {
       await basePrisma.bolsa.create({
         data: {
           ...item,
@@ -239,7 +257,7 @@ async function seed() {
   console.log("Seed concluído com sucesso!");
   console.log(`Usuário do ateliê: ${atelierUser.email}`);
   console.log(
-    `Inseridos agora — Roupas: ${roupasCriadas}, Calçados: ${calcadosCriados}, Bolsas: ${bolsasCriadas}`
+    `Novos cadastros — Roupas: ${roupasCriadas}, Calçados: ${calcadosCriados}, Bolsas: ${bolsasCriadas}`
   );
   console.log(
     `Totais no banco — Roupas (do ateliê): ${totalRoupas}, Calçados: ${totalCalcados}, Bolsas: ${totalBolsas}`
